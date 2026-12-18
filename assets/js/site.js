@@ -206,6 +206,20 @@
     }));
   });
 
+  /* ---------- product card 3D tilt (fine pointers) ---------- */
+  if (finePointer && !reduced) {
+    $$('[data-tilt]').forEach(card => {
+      const media = $('.pcard__media', card);
+      card.addEventListener('pointermove', e => {
+        const r = media.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        media.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+        media.style.setProperty('--rx', (y * -10).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', () => { media.style.removeProperty('--rx'); media.style.removeProperty('--ry'); });
+    });
+  }
+
   /* ---------- tile hover origin (bento) ---------- */
   $$('.tile').forEach(t => t.addEventListener('pointerenter', e => {
     const r = t.getBoundingClientRect();
