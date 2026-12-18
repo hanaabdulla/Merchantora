@@ -5,12 +5,21 @@
 // Where the redesign shows something the original did not state, it is either a
 // general fact about the spice (see scripts/data.mjs) or explicitly labelled as
 // illustrative on the page.
-import { writeFileSync, mkdirSync } from 'node:fs';
+//
+// Output:
+//   - Pages are written to the repository root (so the repo itself stays browsable
+//     and `npm run serve` works locally).
+//   - A clean, deployable copy of the site (pages + assets only) is assembled in
+//     `dist/`. This is the Vercel Output Directory (see vercel.json). It deliberately
+//     excludes scripts/, node_modules/, package files and the legacy zip.
+import { writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { company, products, categories, commercial, images } from './data.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(OUT, 'dist');
+const written = [];
 const V = '20261218'; // asset version for cache busting
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const bySlug = Object.fromEntries(products.map(p => [p.slug, p]));
@@ -117,6 +126,7 @@ ${footer(r)}
   const file = join(OUT, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
+  written.push(path);
   return path;
 }
 
@@ -860,4 +870,17 @@ page({
   body: r => `<section class="nf"><div><span class="eyebrow">404</span><h1>Lost at sea.</h1><p class="lead" style="margin:20px auto 32px;color:var(--on-dark-2)">The page you’re looking for doesn’t exist or has moved.</p><div class="cta__row"><a class="btn btn--gold" href="${r}index.html">Back to home ${arrow}</a><a class="btn btn--ghost" href="${r}products.html">Browse products</a></div></div></section>`,
 });
 
-console.log(`Built ${products.length + 10} pages.`);
+console.log(`Built ${written.length} pages.`);
+
+/* ------------------------------------------------- deployable output: dist/ */
+rmSync(DIST, { recursive: true, force: true }); // only ever the generated dist/ folder
+for (const path of written) {
+  mkdirSync(dirname(join(DIST, path)), { recursive: true });
+  cpSync(join(OUT, path), join(DIST, path));
+}
+const ASSETS = ['assets/css', 'assets/js', 'assets/img', 'assets/video'];
+for (const dir of ASSETS) {
+  if (!existsSync(join(OUT, dir))) throw new Error(`Missing ${dir}: deploy would be incomplete`);
+  cpSync(join(OUT, dir), join(DIST, dir), { recursive: true });
+}
+console.log(`Wrote deployable site to dist/ (${written.length} pages + ${ASSETS.join(', ')}).`);
