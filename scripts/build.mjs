@@ -236,73 +236,59 @@ const cardamomFeature = (r, { home = false } = {}) => `
 </section>`;
 
 /* ------------------------------------------------------------------- HOME */
-/* Hero: a live studio scene. Real-photo cutouts of Merchantora's spices are poured
-   into a real woven basket (2D physics in assets/js/scenes.js), with cinnamon quills,
-   chillies, ginger and star anise drifting through three depth planes around it.
-   The basket <img> below is the no-JS / pre-load state; the canvas takes over. */
-const heroScene = (r) => {
-  const [bw, bh] = spices.basket[0];
-  // ambient pieces: [name, variant, width, x%, fall seconds, delay, drift vw, spin deg]
-  const back = [['star-anise', 2, 46, 58, 26, -4, 3, 160], ['cinnamon', 2, 120, 78, 30, -17, -4, 120], ['clove', 1, 54, 92, 24, -9, 2, 200], ['cardamom', 3, 48, 66, 28, -22, -3, 180], ['chilli', 1, 84, 50, 32, -12, 4, 140]];
-  const mid = [['cinnamon', 1, 210, 86, 21, -6, -5, 110], ['chilli', 2, 150, 60, 19, -13, 4, 150], ['ginger', 1, 120, 96, 23, -2, -3, 90], ['star-anise', 1, 92, 72, 18, -10, 3, 200]];
-  const front = [['cinnamon', 3, 380, 104, 15, -3, -8, 70], ['cardamom', 1, 200, -6, 17, -10, 6, 120]];
-  const piece = ([n, v, w, x, t, dl, dx, spin]) => {
-    const [sw, sh] = spices[n][v - 1];
-    return `<span class="amb" style="--x:${x}%;--t:${t}s;--dl:${dl}s;--dx:${dx}vw;--spin:${spin}deg"><img src="${sprite(r, n, v)}" width="${w}" height="${Math.round(w * sh / sw)}" alt="" decoding="async"></span>`;
-  };
-  const pour = ['cardamom', 'peppercorn', 'clove', 'star-anise', 'nutmeg'].map(n => spices[n].map((_, i) => sprite(r, n, i + 1)).join(',')).join('|');
-  return `
-  <div class="hero__studio" aria-hidden="true"></div>
-  <canvas class="hero__dust" aria-hidden="true"></canvas>
-  <div class="hero__amb hero__amb--back" aria-hidden="true" data-depth=".35">${back.map(piece).join('')}</div>
-  <div class="hero__amb hero__amb--mid" aria-hidden="true" data-depth=".8">${mid.map(piece).join('')}</div>
-  <div class="hero__stage" aria-hidden="true">
-    <img class="hero__basket" src="${r}assets/img/spices/basket.webp" width="${bw}" height="${bh}" alt="" fetchpriority="high">
-    <canvas class="hero__pour" data-pour="${pour}" data-basket="${r}assets/img/spices/basket.webp|${r}assets/img/spices/basket-front.webp"></canvas>
-  </div>
-  <div class="hero__amb hero__amb--front" aria-hidden="true" data-depth="1.6">${front.map(piece).join('')}</div>`;
-};
+/* Hero: one art-directed still life (cardamom, black pepper, cinnamon, cloves and star
+   anise on dark stone, a single raking light). The photograph is the scene: no frame,
+   no objects floating over it. Type sits in the stone's negative space; a ruled strip
+   carries three plain facts. Motion is limited to the light coming up on load and a
+   slow parallax as the page scrolls (assets/js/scenes.js). */
 
 /* The story of a spice, origin to client. Each stage has its own composition;
    `role` marks what Merchantora does itself vs. the wider chain with partners. */
 const storyStages = (r, k = '') => [
   { k: 'Origin', t: 'Where the spice begins', p: 'Sourcing starts by understanding where the product comes from, how it is produced and what is available. Kerala, on India’s Malabar Coast, is a key origin for black pepper and cardamom.', role: true,
-    frame: `${img(r, 'origin-harvest', 'A grower harvesting cardamom on a hillside plantation in the Western Ghats', { sizes: '(max-width:1023px) 100vw, 58vw' })}<span class="sf-pin"><i></i>Kerala, India</span><figure class="sf-inset">${img(r, 'harvest-hands', 'Hands holding freshly picked cardamom capsules', { sizes: '260px' })}</figure>` },
+    frame: `${img(r, 'origin-harvest', 'A grower harvesting cardamom on a hillside plantation in the Western Ghats', { sizes: '(max-width:1023px) 100vw, 58vw' })}<span class="sf-cap">Kerala, India</span><figure class="sf-inset">${img(r, 'harvest-hands', 'Hands holding freshly picked cardamom capsules', { sizes: '260px' })}</figure>` },
   { k: 'Sourcing', t: 'Selection & procurement', p: 'Identify suitable origins and supplier options, review samples and quality information, then confirm commercial terms and supply.', role: true,
-    frame: `${img(r, 'harvest-vine', 'A farmer picking ripe pepper berries from the vine into a basket', { sizes: '(max-width:1023px) 100vw, 58vw', attrs: 'style="object-position:40% 50%"' })}<ul class="sf-chips"><li>Supplier options</li><li>Samples</li><li>Commercial terms</li></ul>` },
+    frame: `${img(r, 'harvest-vine', 'A farmer picking ripe pepper berries from the vine into a basket', { sizes: '(max-width:1023px) 100vw, 58vw', attrs: 'style="object-position:40% 50%"' })}` },
   { k: 'Quality', t: 'Inspection against specification', p: 'Sampling and visual inspection of each lot, with moisture, purity and laboratory testing against the agreed specification.', role: true,
-    frame: `${img(r, 'inspection', 'Gloved hands sorting black peppercorns on an inspection tray beside samples of cardamom and cloves', { sizes: '(max-width:1023px) 100vw, 58vw' })}<div class="sf-spec"><span class="label">Checked against specification</span><ul><li>Sampling</li><li>Moisture</li><li>Purity</li><li>Grade</li></ul></div>` },
+    frame: `${img(r, 'inspection', 'Gloved hands sorting black peppercorns on an inspection tray beside samples of cardamom and cloves', { sizes: '(max-width:1023px) 100vw, 58vw' })}<span class="sf-cap">Checked against specification: sampling, moisture, purity, grade</span>` },
   { k: 'Processing', t: 'Cleaning & preparation', p: 'Merchantora works across growers, processors and exporters. Cleaning and processing take place with processing partners at origin, aligned to the buyer’s specification.', role: false,
     frame: img(r, 'processing', 'Black peppercorns being cleaned on a woven bamboo sieve, chaff drifting in the light', { sizes: '(max-width:1023px) 100vw, 58vw' }) },
   { k: 'Packaging', t: 'Packed to the agreed format', p: 'Packing formats are agreed before supply. For private-label buyers, packaging is coordinated around the brand, from specification to finished pack.', role: true, link: ['private-label.html', 'See the packing sequence'],
-    frame: `${img(r, 'packing-pour', 'Black peppercorns poured from a steel scoop into a lined kraft bulk bag', { sizes: '(max-width:1023px) 100vw, 58vw' })}<figure class="sf-inset sf-inset--right">${img(r, 'packaging-retail', 'Unbranded kraft pouches and jars of whole spices', { sizes: '300px' })}</figure>` },
+    frame: `${img(r, 'packing-pour', 'Black peppercorns poured from a steel scoop into a lined kraft bulk bag', { sizes: '(max-width:1023px) 100vw, 58vw' })}` },
   { k: 'Shipment', t: 'Export-ready and documented', p: 'Packed lots are prepared for dispatch, and shipment and export documentation are coordinated for the order: commercial, quality and shipping documents together.', role: true, link: ['export.html', 'Follow a shipment'],
     frame: `${img(r, 'shipment', 'Palletised export cartons and jute spice sacks beside an open shipping container at dusk', { sizes: '(max-width:1023px) 100vw, 58vw' })}<figure class="sf-inset">${img(r, 'sealed-sacks', 'Stitched jute sacks of spices on a pallet', { sizes: '260px' })}</figure>` },
   { k: 'Global reach', t: 'From origin to global markets', p: 'Merchantora connects origin supply with buyers in India, the Middle East and global markets, with sourcing and shipment coordination built around destination requirements.', role: true, link: ['export.html', 'Markets & export'],
     frame: `<div class="sf-map">${marketsMap(k)}</div>` },
   { k: 'Client connection', t: 'Delivered to your requirement', p: 'Shipment and documentation are coordinated through delivery, so buyers have clearer visibility from specification to arrival. Tell us the product, specification, quantity, destination and timing.', role: true, cta: true,
-    frame: `${img(r, 'spices-dark', 'Green cardamom, cloves, black pepper and cinnamon on a dark surface', { sizes: '(max-width:1023px) 100vw, 58vw' })}<div class="sf-route"><svg viewBox="0 0 500 200" aria-hidden="true"><path class="dash" d="M40 160 C 140 40, 330 30, 460 70" fill="none" stroke="#e3a72f" stroke-width="2.5"/><circle cx="40" cy="160" r="8" fill="#e3a72f"/><circle cx="460" cy="70" r="10" fill="#f5efe3"/><circle cx="460" cy="70" r="22" fill="none" stroke="#f5efe3" stroke-opacity=".45"/></svg><span class="a">Origin</span><span class="b">Your facility</span></div>` },
+    frame: `${img(r, 'spices-dark', 'Green cardamom, cloves, black pepper and cinnamon on a dark surface', { sizes: '(max-width:1023px) 100vw, 58vw' })}` },
 ];
 
 page({
   path: 'index.html', current: '', scenes: true,
   title: 'Merchantora | Premium spice sourcing, from Kerala to global markets',
   description: 'Merchantora connects trusted spice origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.',
-  preload: `<link rel="preload" as="image" href="assets/img/spices/basket.webp" type="image/webp">\n`,
+  preload: `<link rel="preload" as="image" href="assets/img/hero-spices-1024.webp" imagesrcset="${['640', '1024', '1600', '2048'].map(w => `assets/img/hero-spices-${w}.webp ${w}w`).join(', ')}" imagesizes="(orientation: portrait) 190vh, 100vw" type="image/webp" fetchpriority="high">\n`,
   jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: 'Merchantora', email: company.email, telephone: '+' + company.whatsapp, address: { '@type': 'PostalAddress', addressLocality: 'Kochi', addressRegion: 'Kerala', addressCountry: 'IN' }, description: company.tagline },
   body: r => `
-<section class="hero on-dark" aria-label="Introduction" data-hero>
-  ${heroScene(r)}
+<section class="hero on-dark" aria-labelledby="hero-h" data-hero>
+  <div class="hero__photo" aria-hidden="true"><div class="hero__photo-in">${img(r, 'hero-spices', '', { sizes: '(orientation: portrait) 190vh, 100vw', eager: true })}</div></div>
   <div class="wrap hero__inner">
-    <span class="hero__kicker"><i></i>Spice sourcing · Market intelligence · Global supply</span>
-    <h1><span class="ln"><span style="--i:0">From Origin</span></span><span class="ln"><span style="--i:1">to <em>Opportunity.</em></span></span></h1>
+    <p class="hero__eyebrow"><span>Merchantora</span>Spice sourcing from Kochi, Kerala</p>
+    <h1 id="hero-h"><span class="ln"><span style="--i:0">From Origin</span></span><span class="ln"><span style="--i:1">to <em>Opportunity.</em></span></span></h1>
     <div class="hero__copy">
       <p class="hero__tag">${company.tagline}</p>
       <p>Merchantora connects trusted origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.</p>
       <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Products ${arrow}</a><a class="btn btn--ghost" href="contact.html">Talk to Our Team</a></div>
     </div>
   </div>
-  <nav class="hero__story" aria-label="The journey of a spice"><div class="wrap"><span>Follow the journey</span><ol>${storyStages(r).map((s, i) => `<li><a href="#stage-${i + 1}"><b>${String(i + 1).padStart(2, '0')}</b>${s.k}</a></li>`).join('')}</ol></div></nav>
+  <div class="hero__facts">
+    <dl class="wrap">
+      <div><dt>Based in</dt><dd>Kochi, Kerala, India</dd></div>
+      <div><dt>Range</dt><dd>Ten whole spices, to buyer specification</dd></div>
+      <div><dt>From origin to arrival</dt><dd>Sourcing, quality and export coordination</dd></div>
+      <a class="hero__scroll" href="#intro">Scroll<i></i></a>
+    </dl>
+  </div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__track">${[0, 1].map(() => `<span>${products.map(p => p.name).join('</span><span>')}</span>`).join('')}</div></div>
@@ -376,7 +362,7 @@ ${cardamomFeature(r, { home: true })}
     </div>
     <div class="ss__viewer" aria-hidden="true">
       <div class="ss__frames">${storyStages(r, 'v').map((s, i) => `<figure class="ss__frame" data-frame="${i}">${s.frame}</figure>`).join('')}</div>
-      <div class="ss__rail"><i class="ss__fill"></i><img class="ss__seed" src="${sprite(r, 'peppercorn', 2)}" width="34" height="34" alt="">${storyStages(r).map((s, i) => `<b style="--t:${i / 7}">${String(i + 1).padStart(2, '0')}</b>`).join('')}</div>
+      <div class="ss__rail"><i class="ss__fill"></i>${storyStages(r).map((s, i) => `<b style="--t:${i / 7}">${String(i + 1).padStart(2, '0')}</b>`).join('')}</div>
       <div class="ss__count"><b data-story-n>01</b><span>/ 08</span><em data-story-k>${storyStages(r)[0].k}</em></div>
     </div>
   </div>

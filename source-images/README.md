@@ -6,6 +6,7 @@ Master files for every photograph and cutout on the site. Nothing here is served
 
 | File | Used for | Origin |
 | --- | --- | --- |
+| hero-spices | Homepage hero | Generated, photorealistic; upscaled 1536 → 2048 px (a native high-resolution studio shot would be the upgrade) |
 | origin-harvest | Journey 01 Origin, Sourcing CTA | Supplied by Merchantora |
 | harvest-hands | Journey 01 inset, Sourcing split | Supplied by Merchantora |
 | bowl-closeup | Homepage intro | Supplied by Merchantora |
@@ -36,6 +37,4 @@ Supplied images that were **not** used: a warehouse showing a courier brand and 
 
 ## Cutout sheets (`cutout-sheets/*.jpg`)
 
-Whole spices photographed apart on a plain light background, plus an empty woven basket. `images.mjs` cuts each piece out using a threshold, morphological opening and connected components, with a soft alpha edge. It rotates elongated pieces so their long axis is horizontal; the hero physics relies on that. Which pieces are used is listed in `images.mjs` (`picks`).
-
-The basket produces two layers: `basket.webp` (whole) and `basket-front.webp` (only the front wall, below the inner rim ellipse `RIM`). The hero draws the spices between the two, so they fall *into* the basket. If you replace `basket.jpg`, re-measure `RIM` in `images.mjs` and keep the same values in `assets/js/scenes.js`.
+Whole spices photographed apart on a plain light background. `images.mjs` cuts each piece out using a threshold, morphological opening and connected components, with a soft alpha edge, and rotates elongated pieces so their long axis is horizontal. The cutouts are used for the spice objects on the products constellation, page heroes and product pages. Which pieces are used is listed in `images.mjs` (`picks`).

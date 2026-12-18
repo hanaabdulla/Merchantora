@@ -6,7 +6,6 @@
 // 2. Spice cutouts: individual whole spices are cut out of studio "cutout sheets"
 //    (spices photographed apart on a plain background) -> assets/img/spices/*.webp,
 //    each rotated so its long axis is horizontal (the animation code relies on that).
-// 3. The basket: a full layer and a "front wall" layer, so spices can fall *into* it.
 //
 // Sources are photorealistic images supplied by Merchantora or generated for the
 // section they illustrate; see source-images/README.md.
@@ -23,7 +22,7 @@ mkdirSync(SPICES, { recursive: true });
 
 /* ------------------------------------------------------------------ photos */
 export const photos = {
-  // homepage hero has no photo: it is a live studio scene built from the cutouts
+  'hero-spices': [640, 1024, 1600, 2048],   // homepage hero (master upscaled 1536 -> 2048)
   'origin-harvest': [640, 1024],
   'harvest-hands': [579],
   'bowl-closeup': [640, 1040],
@@ -153,19 +152,5 @@ for (const [name, [sheet, idx, rotate]] of Object.entries(pick)) {
   }
 }
 
-/* -------------------------------------------------------------- basket */
-// One clean basket on black. Its rim is an ellipse; the "front" layer is every pixel
-// of the basket below the inner rim's front edge, drawn over the spices inside it.
-const [basket] = await cutSheet(join(SRC, 'cutout-sheets/basket.jpg'), 'black', { minArea: 50000 });
-const RIM = { cx: 483, cy: 203, rx: 426, ry: 150 }; // inner rim, in cutout pixels (967×620)
-const front = Buffer.from(basket.buf);
-for (let y = 0; y < basket.h; y++) for (let x = 0; x < basket.w; x++) {
-  const inside = ((x - RIM.cx) / RIM.rx) ** 2 + ((y - RIM.cy) / RIM.ry) ** 2 < 1;
-  if (y < RIM.cy || inside) front[(y * basket.w + x) * 4 + 3] = 0;
-}
-for (const [buf, n] of [[basket.buf, 'basket'], [front, 'basket-front']]) {
-  await sharp(buf, { raw: { width: basket.w, height: basket.h, channels: 4 } }).webp({ quality: 80, alphaQuality: 90, effort: 6 }).toFile(join(SPICES, `${n}.webp`));
-}
-spriteSizes.basket = [[basket.w, basket.h]];
-writeFileSync(join(SRC, 'sprite-sizes.json'), JSON.stringify({ ...spriteSizes, rim: RIM }, null, 1));
-console.log('photos:', Object.keys(photos).length, ' sprites:', Object.entries(spriteSizes).map(([k, v]) => `${k}×${v.length}`).join(' '), ' basket', basket.w + '×' + basket.h);
+writeFileSync(join(SRC, 'sprite-sizes.json'), JSON.stringify(spriteSizes, null, 1));
+console.log('photos:', Object.keys(photos).length, ' sprites:', Object.entries(spriteSizes).map(([k, v]) => `${k}×${v.length}`).join(' '));

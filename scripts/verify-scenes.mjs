@@ -27,12 +27,9 @@ const scrollTo = async (sel, p = 0, offset = 0) => {
 };
 
 await page.goto(BASE + 'index.html', { waitUntil: 'load' });
-await wait(300); await shot('01-hero-first-paint');
-await wait(900); await shot('02-hero-pouring');
-await wait(1100); await shot('03-hero-filling');
-await wait(5000); await shot('04-hero-settled');
-await page.mouse.move(vp.width * .8, vp.height * .3); await wait(1300); await shot('05-hero-parallax');
-await page.evaluate(() => scrollTo({ top: innerHeight * .5, behavior: 'instant' })); await wait(700); await shot('06-hero-exit');
+await wait(300); await shot('01-hero-light-up');
+await wait(3200); await shot('02-hero');
+await page.evaluate(() => scrollTo({ top: innerHeight * .5, behavior: 'instant' })); await wait(700); await shot('03-hero-exit');
 
 await scrollTo('#intro', 0, -80); await wait(1200); await shot('07-intro');
 await scrollTo('.constellation', 0, -vp.height * .55); await wait(500); await shot('08-constellation-enter');
