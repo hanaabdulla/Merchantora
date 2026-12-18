@@ -22,10 +22,12 @@ mkdirSync(SPICES, { recursive: true });
 
 /* ------------------------------------------------------------------ photos */
 export const photos = {
-  'hero-spices': [640, 1024, 1600, 2048],   // homepage hero (master upscaled 1536 -> 2048)
+  'hero-origin': [640, 1024, 1672],          // homepage hero: pepper vine and spices, Kerala hills and a port beyond
+  'kerala-harvest': [640, 1024, 1600, 2400], // homepage approach section
+  // product portfolio: one bowl per spice, cropped from a single art-directed set (same bowls, light and surface)
+  ...Object.fromEntries(['black-pepper', 'cardamom', 'cassia', 'star-anise', 'nutmeg-mace', 'cloves', 'dry-ginger', 'red-chilli', 'cumin', 'coriander'].map(s => [`b-${s}`, [320, 640]])),
   'origin-harvest': [640, 1024],
   'harvest-hands': [579],
-  'bowl-closeup': [640, 1040],
   'spices-dark': [640, 1024, 1600, 1920],
   'basket-spread': [640, 1024, 1536],
   flatlay: [640, 1024, 1600, 1920],
@@ -130,15 +132,16 @@ async function horizontal({ buf, w, h }) {
 const sheetA = await cutSheet(join(SRC, 'cutout-sheets/sheet-a.jpg'), 'white', { minArea: 800 });  // star anise ×5, nutmeg ×4, chilli ×4
 const sheetB = await cutSheet(join(SRC, 'cutout-sheets/sheet-b.jpg'), 'white', { minArea: 300 });  // peppercorn ×12, clove ×10
 const sheetC = await cutSheet(join(SRC, 'cutout-sheets/sheet-c.jpg'), 'white', { minArea: 800 });  // cardamom ×10, cinnamon ×3, ginger ×3
+// two cutouts per spice: the product pages show one whole piece and a second, smaller one
 const pick = {
-  cardamom: [sheetC, [2, 3, 4, 6, 7, 9], true],
-  cinnamon: [sheetC, [10, 11, 12], true],
-  ginger: [sheetC, [13, 14, 15], false],
-  'star-anise': [sheetA, [0, 2, 3, 4], false],
-  nutmeg: [sheetA, [5, 6, 7], true],
-  chilli: [sheetA, [9, 10, 11], true],
-  peppercorn: [sheetB, [0, 2, 4, 5, 7, 9], false],
-  clove: [sheetB, [12, 14, 15, 17, 19], true],
+  cardamom: [sheetC, [2, 3], true],
+  cinnamon: [sheetC, [10, 11], true],
+  ginger: [sheetC, [13, 14], false],
+  'star-anise': [sheetA, [0, 2], false],
+  nutmeg: [sheetA, [5, 6], true],
+  chilli: [sheetA, [9, 10], true],
+  peppercorn: [sheetB, [0, 2], false],
+  clove: [sheetB, [12, 14], true],
 };
 const spriteSizes = {};
 for (const [name, [sheet, idx, rotate]] of Object.entries(pick)) {

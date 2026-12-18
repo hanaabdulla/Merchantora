@@ -105,19 +105,10 @@
         });
       });
     }
-    // real spice cutouts drift and turn by depth as their section passes
-    const floats = $$('[data-floats] .float').map(el => ({ el, box: el.parentElement, d: parseFloat(el.dataset.depth || 1), s: parseFloat(el.style.getPropertyValue('--x')) > 50 ? 1 : -1 }));
     const solos = $$('[data-solo]');
-    if (floats.length || solos.length) {
+    if (solos.length) {
       scrollFns.push(() => {
         const vh = innerHeight;
-        floats.forEach(f => {
-          const r = f.box.getBoundingClientRect();
-          if (r.bottom < -200 || r.top > vh + 200) return;
-          const p = (r.top + r.height / 2 - vh / 2) / vh;
-          f.el.style.setProperty('--fy', (p * f.d * 120).toFixed(1) + 'px');
-          f.el.style.setProperty('--fr', (p * f.d * f.s * 40).toFixed(1) + 'deg');
-        });
         solos.forEach(el => {
           const r = el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > vh) return;

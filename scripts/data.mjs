@@ -131,7 +131,6 @@ const built = JSON.parse(readFileSync(new URL('../source-images/photo-sizes.json
 export const images = {
   ...built,
   // earlier photography that still meets the brief (sources not in source-images/)
-  'harvest-vine': { w: 914, h: 882, widths: [480, 900] },
   'cardamom-hills': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
   'pepper-plantation': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
   port: { w: 1400, h: 1960, widths: [480, 900, 1400] },

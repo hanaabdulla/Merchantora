@@ -86,30 +86,31 @@ check('mobile menu opens', await mp.getAttribute('.burger', 'aria-expanded') ===
 await mp.click('#menu a[href="sourcing.html"]');
 await mp.waitForURL(/sourcing\.html/);
 check('mobile menu link navigates', (await mp.textContent('h1')).includes('Sourced'));
-check('mobile hero: photo loads at a width that covers a portrait screen', await (async () => { await mp.goto(BASE + 'index.html'); await mp.waitForTimeout(2000); return mp.$eval('.hero__photo img', e => e.complete && e.naturalWidth >= 1600); })());
+check('mobile hero: photo loads at full resolution for a portrait crop', await (async () => { await mp.goto(BASE + 'index.html'); await mp.waitForTimeout(2000); return mp.$eval('.hero__photo img', e => e.complete && e.currentSrc.endsWith('-1672.webp')); })());
 
-// 8. Hero: headline visible at once; photograph loaded eagerly; no canvas, particles or replay control
+// 8. Homepage: the agreed sections only, in order; working CTAs; unique photography
 await page.goto(BASE + 'index.html'); await page.waitForTimeout(400);
 check('hero headline visible immediately', await page.$eval('.hero h1', e => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility === 'visible'));
-await page.waitForTimeout(1600);
-check('hero photograph loaded', await page.$eval('.hero__photo img', e => e.complete && e.naturalWidth > 0 && e.getAttribute('fetchpriority') === 'high'));
-check('hero has no canvas or replay control', (await page.$$('.hero canvas, .hero__replay, .hero__amb')).length === 0);
-await page.evaluate(() => scrollTo({ top: innerHeight * .6, behavior: 'instant' })); await page.waitForTimeout(400);
-check('hero type fades as the page scrolls', await page.$eval('.hero__inner', e => +getComputedStyle(e).opacity < .5));
-await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-check('hero has no video', (await page.$$('.hero video')).length === 0);
-// story: active stage follows scroll; all 8 stages present
-check('story has 8 stages and frames', (await page.$$('[data-step]')).length === 8 && (await page.$$('.ss__viewer [data-frame]')).length === 8);
-await page.evaluate(() => { const el = document.getElementById('stage-6'); const r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * .55, behavior: 'instant' }); }); await page.waitForTimeout(600);
-check('story: stage 6 active on scroll', await page.$eval('#stage-6', e => e.classList.contains('is-active')) && (await page.textContent('[data-story-n]')) === '06');
+await page.waitForTimeout(1200);
+check('hero photograph loaded with high priority', await page.$eval('.hero__photo img', e => e.complete && e.naturalWidth > 0 && e.getAttribute('fetchpriority') === 'high'));
+const order = await page.$$eval('main > section', ss => ss.map(s => s.id || s.className.split(' ')[0]));
+check('homepage sections: hero, products, approach, buyers, enquiry', JSON.stringify(order) === JSON.stringify(['hero', 'products', 'approach', 'buyers', 'enquire']), order.join(','));
+check('removed sections are gone', (await page.$$('.marquee, .ss, .dust-scene, .cfeat, .pl-band, #insights, .constellation, video, canvas')).length === 0);
+const cards = await page.$$eval('#products .pcard', as => as.map(a => a.getAttribute('href')));
+check('10 product cards, each to its own page', cards.length === 10 && new Set(cards).size === 10 && cards.every(h => /^products\/[a-z-]+\.html$/.test(h)), cards.length);
+check('product cards share one image ratio', await page.$$eval('#products .pcard__media', ms => new Set(ms.map(m => (m.clientWidth / m.clientHeight).toFixed(2))).size === 1));
+const ctas = await page.$$eval('.hero__ctas a, .enquire__ctas a', as => as.map(a => a.textContent.replace('→', '').trim().replace(/\s+/g, ' ') + '=' + a.getAttribute('href')));
+check('hero and enquiry CTAs point to products, contact and WhatsApp', ctas.join('|') === 'Explore Our Products=products.html|Start an Enquiry=contact.html|Start an Enquiry=contact.html|Contact Us on WhatsApp=https://wa.me/919656275128', ctas.join(' | '));
+const photos = await page.$$eval('main img', is => is.map(i => (i.currentSrc || i.src).split('/').pop().replace(/-\d+\.webp$/, '')));
+check('no photograph repeats on the homepage', new Set(photos).size === photos.length, photos.join(','));
+await page.click('#products .pcard[href="products/cumin.html"]'); await page.waitForURL(/cumin\.html/);
+check('product card opens its product page', (await page.textContent('h1')).includes('Cumin'));
 
 // 9. Reduced motion: scenes render static end states, no pinning
 const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const rp = await rm.newPage(); const rerr = []; rp.on('pageerror', e => rerr.push(e.message));
 await rp.goto(BASE + 'index.html'); await rp.waitForTimeout(1500);
-check('reduced motion: hero photograph shown without the light-up animation', await rp.$eval('.hero__photo img', e => getComputedStyle(e).animationName === 'none' && +getComputedStyle(e).opacity === 1));
-check('reduced motion: dust scene static', await rp.$eval('.dust-scene', e => e.classList.contains('is-static')));
-check('reduced motion: all story stages shown', (await rp.$$('.ss__step.is-active')).length === 8);
+check('reduced motion: hero shown without its fade-in', await rp.$eval('.hero__photo img', e => getComputedStyle(e).animationName === 'none' && +getComputedStyle(e).opacity === 1));
 await rp.goto(BASE + 'private-label.html');
 check('reduced motion: pack scene static', await rp.$eval('.pack-scene', e => e.classList.contains('is-static')));
 check('reduced motion: no errors', rerr.length === 0, rerr.join('; '));

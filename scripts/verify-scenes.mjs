@@ -27,25 +27,9 @@ const scrollTo = async (sel, p = 0, offset = 0) => {
 };
 
 await page.goto(BASE + 'index.html', { waitUntil: 'load' });
-await wait(300); await shot('01-hero-light-up');
-await wait(3200); await shot('02-hero');
-await page.evaluate(() => scrollTo({ top: innerHeight * .5, behavior: 'instant' })); await wait(700); await shot('03-hero-exit');
-
-await scrollTo('#intro', 0, -80); await wait(1200); await shot('07-intro');
-await scrollTo('.constellation', 0, -vp.height * .55); await wait(500); await shot('08-constellation-enter');
-await scrollTo('.constellation', 0, 0); await wait(500); await shot('09-constellation-settled');
-await scrollTo('#products', 0, vp.height * 1.2); await wait(1400); await shot('10-collection');
-await scrollTo('.cfeat', 0, -vp.height * .6); await wait(700); await shot('11-cardamom-enter');
-await scrollTo('.cfeat', 0, -40); await wait(1200); await shot('12-cardamom');
-for (const p of [0, .3, .55, .9]) { await scrollTo('.dust-scene', p); await wait(1200); await shot(`13-dust-${p}`); }
-await scrollTo('.ss', 0, 0); await wait(700); await shot('14-story-intro');
-for (let i = 1; i <= 8; i++) {
-  await page.evaluate(n => { const el = document.getElementById('stage-' + n); const r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * .55, behavior: 'instant' }); }, i);
-  await wait(900); await shot(`15-story-${i}`);
-  if (mode === 'desktop' && i === 2) { await page.evaluate(() => scrollBy({ top: innerHeight * .45, behavior: 'instant' })); await wait(500); await shot('15-story-2-transition'); }
-}
-for (const id of ['solutions', 'industries', 'private', 'insights', 'about']) { await scrollTo('#' + id, 0, -40); await wait(1100); await shot('16-' + id); }
-await scrollTo('.cta', 0, -40); await wait(1100); await shot('17-cta');
+await wait(2200); await shot('01-hero');
+for (const id of ['products', 'approach', 'buyers']) { await scrollTo('#' + id, 0, -40); await wait(1100); await shot('02-' + id); }
+await scrollTo('.enquire', 0, -40); await wait(900); await shot('03-enquire');
 
 await page.goto(BASE + 'private-label.html', { waitUntil: 'load' });
 for (const p of [.1, .4, .66, .93]) { await scrollTo('.pack-scene', p); await wait(900); await shot(`20-pack-${p}`); }

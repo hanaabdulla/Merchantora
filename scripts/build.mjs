@@ -36,12 +36,6 @@ function img(r, name, alt, { sizes = '100vw', cls = '', eager = false, attrs = '
 // real-photo spice cutouts: sprite(r, 'cardamom', 2) -> assets/img/spices/cardamom-2.webp
 const sprite = (r, n, v = 1) => `${r}assets/img/spices/${n}-${v}.webp`;
 const spiceOf = { 'black-pepper': 'peppercorn', cardamom: 'cardamom', cassia: 'cinnamon', 'star-anise': 'star-anise', 'nutmeg-mace': 'nutmeg', cloves: 'clove', 'dry-ginger': 'ginger', 'red-chilli': 'chilli' };
-// a floating cutout: [name, variant, width px, x%, y%, rotation deg, depth (parallax), blur px]
-const cutout = (r, [n, v, w, x, y, rot, depth = 1, blur = 0]) => {
-  const [sw, sh] = spices[n][v - 1];
-  return `<img class="float" src="${sprite(r, n, v)}" width="${w}" height="${Math.round(w * sh / sw)}" alt="" loading="lazy" decoding="async" style="--x:${x}%;--y:${y}%;--r:${rot}deg;--blur:${blur}px" data-depth="${depth}">`;
-};
-const floats = (r, list) => list.length ? `<div class="floats" aria-hidden="true" data-floats>${list.map(c => cutout(r, c)).join('')}</div>` : '';
 const arrow = '<span class="arr" aria-hidden="true">→</span>';
 
 const NAV = [
@@ -76,7 +70,6 @@ function header(r, current, light) {
 function footer(r) {
   return `<footer class="footer">
   <div class="wrap">
-    <p class="footer__big">Connecting spice origins with <em>global markets.</em></p>
     <div class="footer__grid">
       <div>
         <a class="brand" href="${r}index.html" aria-label="Merchantora home">
@@ -86,7 +79,7 @@ function footer(r) {
         <p>${company.tagline}</p>
         <p style="margin-top:14px">${company.city}<br><a href="mailto:${company.email}">${company.email}</a><br><a href="https://wa.me/${company.whatsapp}" rel="noopener">WhatsApp ${company.whatsappDisplay}</a></p>
       </div>
-      <div><h4>Products</h4><ul>${products.slice(0, 6).map(p => `<li><a href="${r}products/${p.slug}.html">${p.name}</a></li>`).join('')}<li><a href="${r}products.html">All products →</a></li></ul></div>
+      <div><h4>Products</h4><ul class="footer__cols">${products.map(p => `<li><a href="${r}products/${p.slug}.html">${p.name}</a></li>`).join('')}<li><a href="${r}products.html">All products →</a></li></ul></div>
       <div><h4>Explore</h4><ul><li><a href="${r}sourcing.html">Sourcing</a></li><li><a href="${r}quality.html">Quality</a></li><li><a href="${r}export.html">Markets &amp; Export</a></li><li><a href="${r}private-label.html">Private Label</a></li></ul></div>
       <div><h4>Company</h4><ul><li><a href="${r}about.html">About</a></li><li><a href="${r}insights.html">Insights</a></li><li><a href="${r}contact.html">Contact</a></li></ul></div>
     </div>
@@ -107,7 +100,7 @@ function page({ path, title, description, body, current = '', light = false, sce
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#0b231b">
+<meta name="theme-color" content="#1a1915">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Merchantora">
 <meta property="og:title" content="${esc(title)}">
@@ -154,13 +147,9 @@ const cta = (r, { title = 'Tell us<br>what you’re looking for.', text = 'From 
 
 const pcard = (r, p, i, { vt = true } = {}) => {
   const regions = p.origin.split(',').map(s => s.trim());
-  return `<a class="pcard pcard--3d rv" style="--d:${(i % 5) * 0.07}s" href="${r}products/${p.slug}.html" data-category="${p.category}" data-regions="${esc(regions.join('|'))}" data-search="${esc((p.name + ' ' + p.tagline + ' ' + p.origin + ' ' + p.botanical).toLowerCase())}" data-tilt>
-  <div class="pcard__media" data-cursor="View"${vt ? ` style="view-transition-name:p-${p.slug}"` : ''}>
-    ${img(r, p.img, `${p.name}, whole spice`, { sizes: '(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw' })}
-    <span class="pcard__origin">${esc(p.origin)}</span>
-    <span class="pcard__go" aria-hidden="true">→</span>
-  </div>
-  <div class="pcard__body"><div><h3>${p.name}</h3><p>${p.tagline}</p></div><span class="pcard__num">${String(products.indexOf(p) + 1).padStart(2, '0')}</span></div>
+  return `<a class="pcard" href="${r}products/${p.slug}.html" data-category="${p.category}" data-regions="${esc(regions.join('|'))}" data-search="${esc((p.name + ' ' + p.tagline + ' ' + p.origin + ' ' + p.botanical).toLowerCase())}">
+  <div class="pcard__media"${vt ? ` style="view-transition-name:p-${p.slug}"` : ''}>${img(r, 'b-' + p.slug, `${p.name}, whole, in a stoneware bowl`, { sizes: '(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px' })}</div>
+  <div class="pcard__body"><h3>${p.name}</h3><span class="pcard__origin">${esc(p.origin)}</span><p>${p.tagline}</p></div>
 </a>`;
 };
 
@@ -178,10 +167,10 @@ const steps = (items, n = items.length) => `<ol class="steps" style="--n:${n}">$
 const features = (items, cols = 4) => `<div class="feature-list" style="--cols:${cols}">${items.map(([h, p], i) => `<div class="rv" style="--d:${i * 0.08}s"><b>${String(i + 1).padStart(2, '0')}</b><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
 /* Page heroes. Three compositions so pages don't share one template:
    - full:  full-bleed photograph, text over a directional shade, bottom-left
-   - split: text on forest green, photograph filling the right half to the viewport edge
+   - split: text on deep charcoal, photograph filling the right half to the viewport edge
    - band:  headline first, then a wide cinematic photograph band
-   Real spice cutouts float in front (foreground depth) on every variant. */
-const phero = (r, { variant = 'full', eyebrow, title, text, image, alt, crumbs = [], focus = '50% 50%', cutouts = [] }) => {
+   No decoration over the photograph. */
+const phero = (r, { variant = 'full', eyebrow, title, text, image, alt, crumbs = [], focus = '50% 50%' }) => {
   const head = `<ol class="crumbs"><li><a href="${r}index.html">Home</a></li>${crumbs.map(c => `<li>${c}</li>`).join('')}</ol>
       <span class="eyebrow">${eyebrow}</span>
       <h1 data-split>${title}</h1>
@@ -191,29 +180,26 @@ const phero = (r, { variant = 'full', eyebrow, title, text, image, alt, crumbs =
 <section class="phero phero--split on-dark">
   <div class="phero__media">${photo('(max-width:860px) 100vw, 52vw')}</div>
   <div class="wrap phero__body"><div class="phero__text">${head}</div></div>
-  ${floats(r, cutouts)}
 </section>`;
   if (variant === 'band') return `
 <section class="phero phero--band on-dark">
   <div class="wrap phero__body"><div class="phero__text">${head}</div></div>
   <div class="phero__media">${photo('100vw')}</div>
-  ${floats(r, cutouts)}
 </section>`;
   return `
 <section class="phero phero--full on-dark">
   <div class="phero__media">${photo('100vw')}</div>
   <div class="phero__shade" aria-hidden="true"></div>
   <div class="wrap phero__body"><div class="phero__text">${head}</div></div>
-  ${floats(r, cutouts)}
 </section>`;
 };
 
 const marketsMap = (k = '') => `<div class="map rv" style="--d:.15s"><svg viewBox="0 0 1000 500" role="img" aria-label="Map connecting India with the Middle East, Europe, Asia and the Americas">
 <defs><pattern id="dt${k}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(245,239,227,.28)"/></pattern><clipPath id="lc${k}"><polygon points="33,66 111,55 236,50 277,61 327,88 347,116 305,133 288,152 275,180 250,169 230,177 230,194 255,205 269,222 283,227 263,222 236,205 208,194 188,166 175,161 155,133 138,97 83,83 41,83"/><polygon points="283,227 333,222 361,250 402,266 388,311 338,347 319,375 305,402 291,383 300,333 305,300 275,263"/><polygon points="452,208 452,191 472,166 486,150 527,147 588,163 619,216 641,216 611,263 611,291 591,325 555,347 533,300 525,252 522,236 477,238"/><polygon points="472,150 500,144 527,127 538,138 555,144 577,150 600,150 597,172 622,216 644,205 661,188 658,177 686,180 702,200 713,227 722,211 755,188 772,216 777,244 794,222 800,200 833,188 838,166 861,152 888,125 944,88 1000,69 972,58 888,50 777,36 694,47 611,61 555,55 513,77 527,91 513,105 494,116 475,130"/><polygon points="816,311 838,300 877,283 894,280 905,302 925,325 916,352 888,355 861,338 819,344"/><polygon points="347,83 375,83 444,55 444,22 333,22 305,36"/></clipPath></defs>
 <rect width="1000" height="500" fill="url(#dt${k})" clip-path="url(#lc${k})"/>
-<g fill="none" stroke="#e3a72f" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
+<g fill="none" stroke="#c39b62" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
 <g font-family="Hanken Grotesk,sans-serif" font-size="17" fill="#f5efe3">
-<circle class="node" cx="711" cy="222" r="7" fill="#e3a72f"/><circle cx="711" cy="222" r="6" fill="#e3a72f"/><text x="722" y="248">India</text>
+<circle class="node" cx="711" cy="222" r="7" fill="#c39b62"/><circle cx="711" cy="222" r="6" fill="#c39b62"/><text x="722" y="248">India</text>
 <circle cx="639" cy="181" r="5" fill="#f5efe3"/><text x="560" y="168">Middle East</text><circle cx="528" cy="111" r="5" fill="#f5efe3"/><text x="540" y="104">Europe</text>
 <circle cx="792" cy="222" r="5" fill="#f5efe3"/><text x="804" y="228">Asia</text><circle cx="300" cy="230" r="5" fill="#f5efe3"/><text x="248" y="258">Americas</text></g></svg></div>`;
 
@@ -232,186 +218,77 @@ const cardamomFeature = (r, { home = false } = {}) => `
       <div class="rv" style="margin-top:30px">${home ? `<a class="btn btn--gold" href="products/cardamom.html">Discover Cardamom ${arrow}</a>` : `<a class="btn btn--gold" href="${r}contact.html?product=cardamom">Request a quote ${arrow}</a>`}</div>
     </div>
   </div>
-  ${floats(r, [['cardamom', 1, 150, 50, 16, -20, 1.4], ['cardamom', 5, 92, 62, 74, 35, .8], ['cardamom', 3, 280, 44, 92, -8, 2.2, 6], ['cardamom', 6, 74, 94, 26, 60, .6, 1]])}
 </section>`;
 
 /* ------------------------------------------------------------------- HOME */
-/* Hero: one art-directed still life (cardamom, black pepper, cinnamon, cloves and star
-   anise on dark stone, a single raking light). The photograph is the scene: no frame,
-   no objects floating over it. Type sits in the stone's negative space; a ruled strip
-   carries three plain facts. Motion is limited to the light coming up on load and a
-   slow parallax as the page scrolls (assets/js/scenes.js). */
-
-/* The story of a spice, origin to client. Each stage has its own composition;
-   `role` marks what Merchantora does itself vs. the wider chain with partners. */
-const storyStages = (r, k = '') => [
-  { k: 'Origin', t: 'Where the spice begins', p: 'Sourcing starts by understanding where the product comes from, how it is produced and what is available. Kerala, on India’s Malabar Coast, is a key origin for black pepper and cardamom.', role: true,
-    frame: `${img(r, 'origin-harvest', 'A grower harvesting cardamom on a hillside plantation in the Western Ghats', { sizes: '(max-width:1023px) 100vw, 58vw' })}<span class="sf-cap">Kerala, India</span><figure class="sf-inset">${img(r, 'harvest-hands', 'Hands holding freshly picked cardamom capsules', { sizes: '260px' })}</figure>` },
-  { k: 'Sourcing', t: 'Selection & procurement', p: 'Identify suitable origins and supplier options, review samples and quality information, then confirm commercial terms and supply.', role: true,
-    frame: `${img(r, 'harvest-vine', 'A farmer picking ripe pepper berries from the vine into a basket', { sizes: '(max-width:1023px) 100vw, 58vw', attrs: 'style="object-position:40% 50%"' })}` },
-  { k: 'Quality', t: 'Inspection against specification', p: 'Sampling and visual inspection of each lot, with moisture, purity and laboratory testing against the agreed specification.', role: true,
-    frame: `${img(r, 'inspection', 'Gloved hands sorting black peppercorns on an inspection tray beside samples of cardamom and cloves', { sizes: '(max-width:1023px) 100vw, 58vw' })}<span class="sf-cap">Checked against specification: sampling, moisture, purity, grade</span>` },
-  { k: 'Processing', t: 'Cleaning & preparation', p: 'Merchantora works across growers, processors and exporters. Cleaning and processing take place with processing partners at origin, aligned to the buyer’s specification.', role: false,
-    frame: img(r, 'processing', 'Black peppercorns being cleaned on a woven bamboo sieve, chaff drifting in the light', { sizes: '(max-width:1023px) 100vw, 58vw' }) },
-  { k: 'Packaging', t: 'Packed to the agreed format', p: 'Packing formats are agreed before supply. For private-label buyers, packaging is coordinated around the brand, from specification to finished pack.', role: true, link: ['private-label.html', 'See the packing sequence'],
-    frame: `${img(r, 'packing-pour', 'Black peppercorns poured from a steel scoop into a lined kraft bulk bag', { sizes: '(max-width:1023px) 100vw, 58vw' })}` },
-  { k: 'Shipment', t: 'Export-ready and documented', p: 'Packed lots are prepared for dispatch, and shipment and export documentation are coordinated for the order: commercial, quality and shipping documents together.', role: true, link: ['export.html', 'Follow a shipment'],
-    frame: `${img(r, 'shipment', 'Palletised export cartons and jute spice sacks beside an open shipping container at dusk', { sizes: '(max-width:1023px) 100vw, 58vw' })}<figure class="sf-inset">${img(r, 'sealed-sacks', 'Stitched jute sacks of spices on a pallet', { sizes: '260px' })}</figure>` },
-  { k: 'Global reach', t: 'From origin to global markets', p: 'Merchantora connects origin supply with buyers in India, the Middle East and global markets, with sourcing and shipment coordination built around destination requirements.', role: true, link: ['export.html', 'Markets & export'],
-    frame: `<div class="sf-map">${marketsMap(k)}</div>` },
-  { k: 'Client connection', t: 'Delivered to your requirement', p: 'Shipment and documentation are coordinated through delivery, so buyers have clearer visibility from specification to arrival. Tell us the product, specification, quantity, destination and timing.', role: true, cta: true,
-    frame: `${img(r, 'spices-dark', 'Green cardamom, cloves, black pepper and cinnamon on a dark surface', { sizes: '(max-width:1023px) 100vw, 58vw' })}` },
+/* Six sections, one narrative: origin (hero) -> products -> sourcing & quality ->
+   buyers -> enquiry -> footer. One photograph per purpose; no image repeats. */
+const serve = [
+  ['Importers & Distributors', 'Whole spices sourced to an agreed specification for distribution in destination markets.'],
+  ['Food Manufacturers', 'Consistent ingredient supply for seasonings, sauces, snacks, ready meals and processed foods.'],
+  ['Wholesalers & Traders', 'Supply options and market information across key origins to support buying decisions.'],
+  ['Private Label & Ingredient Businesses', 'Products and packing formats coordinated around your brand and specification.'],
+];
+const approach = [
+  ['Intelligent Sourcing', 'We work across trusted origins and supplier networks to identify products and supply options aligned with buyer requirements.'],
+  ['Quality Assurance', 'Products are evaluated against agreed specifications through sampling, inspection and appropriate quality verification.'],
+  ['Supply Coordination', 'We coordinate processing, packaging, documentation and shipment requirements with relevant partners.'],
 ];
 
 page({
-  path: 'index.html', current: '', scenes: true,
+  path: 'index.html', current: '',
   title: 'Merchantora | Premium spice sourcing, from Kerala to global markets',
-  description: 'Merchantora connects trusted spice origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.',
-  preload: `<link rel="preload" as="image" href="assets/img/hero-spices-1024.webp" imagesrcset="${['640', '1024', '1600', '2048'].map(w => `assets/img/hero-spices-${w}.webp ${w}w`).join(', ')}" imagesizes="(orientation: portrait) 190vh, 100vw" type="image/webp" fetchpriority="high">\n`,
+  description: 'Merchantora connects trusted spice origins with food businesses worldwide through specification-led sourcing, quality assurance and dependable supply coordination.',
+  preload: `<link rel="preload" as="image" href="assets/img/hero-origin-1024.webp" imagesrcset="assets/img/hero-origin-640.webp 640w, assets/img/hero-origin-1024.webp 1024w, assets/img/hero-origin-1672.webp 1672w" imagesizes="(orientation: portrait) 180vh, 100vw" type="image/webp" fetchpriority="high">\n`,
   jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: 'Merchantora', email: company.email, telephone: '+' + company.whatsapp, address: { '@type': 'PostalAddress', addressLocality: 'Kochi', addressRegion: 'Kerala', addressCountry: 'IN' }, description: company.tagline },
   body: r => `
-<section class="hero on-dark" aria-labelledby="hero-h" data-hero>
-  <div class="hero__photo" aria-hidden="true"><div class="hero__photo-in">${img(r, 'hero-spices', '', { sizes: '(orientation: portrait) 190vh, 100vw', eager: true })}</div></div>
+<section class="hero on-dark" aria-labelledby="hero-h">
+  <div class="hero__photo">${img(r, 'hero-origin', 'Black pepper on the vine and a scoop of peppercorns beside a bowl of green cardamom, with the Kerala hills and a port beyond', { sizes: '(orientation: portrait) 180vh, 100vw', eager: true })}</div>
   <div class="wrap hero__inner">
-    <p class="hero__eyebrow"><span>Merchantora</span>Spice sourcing from Kochi, Kerala</p>
-    <h1 id="hero-h"><span class="ln"><span style="--i:0">From Origin</span></span><span class="ln"><span style="--i:1">to <em>Opportunity.</em></span></span></h1>
-    <div class="hero__copy">
-      <p class="hero__tag">${company.tagline}</p>
-      <p>Merchantora connects trusted origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.</p>
-      <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Products ${arrow}</a><a class="btn btn--ghost" href="contact.html">Talk to Our Team</a></div>
-    </div>
-  </div>
-  <div class="hero__facts">
-    <dl class="wrap">
-      <div><dt>Based in</dt><dd>Kochi, Kerala, India</dd></div>
-      <div><dt>Range</dt><dd>Ten whole spices, to buyer specification</dd></div>
-      <div><dt>From origin to arrival</dt><dd>Sourcing, quality and export coordination</dd></div>
-      <a class="hero__scroll" href="#intro">Scroll<i></i></a>
-    </dl>
+    <p class="hero__place">Kochi, Kerala · India</p>
+    <h1 id="hero-h">From Origin to <em>Opportunity.</em></h1>
+    <p class="hero__tag">${company.tagline}</p>
+    <p class="hero__text">Connecting trusted spice origins with food businesses worldwide through specification-led sourcing, quality assurance and dependable supply coordination.</p>
+    <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Our Products ${arrow}</a><a class="btn btn--ghost" href="contact.html">Start an Enquiry</a></div>
   </div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="marquee__track">${[0, 1].map(() => `<span>${products.map(p => p.name).join('</span><span>')}</span>`).join('')}</div></div>
-
-<!-- What Merchantora is -->
-<section class="section bg-ivory grain" id="intro">
-  <div class="wrap intro__grid">
-    <h2 class="intro__title" data-split>Closer to the source. <em class="accent">Closer to what matters.</em></h2>
-    <div class="intro__text rv">
-      <p class="lead">Merchantora sits between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers to bring clarity and consistency to every shipment. Based in Kochi, Kerala.</p>
-      <div class="journey-words"><span>ORIGIN</span><span>QUALITY</span><span>INTELLIGENCE</span><span>GLOBAL SUPPLY</span></div>
-    </div>
-    <div class="media intro__media-a rv-img"><span data-parallax=".12" style="display:block;height:112%;margin-top:-6%">${img(r, 'basket-spread', 'Cassia, star anise, nutmeg, cloves, cardamom and coriander in a woven basket among green leaves', { sizes: '(max-width:900px) 100vw, 56vw' })}</span></div>
-    <div class="media intro__media-b rv-img">${img(r, 'bowl-closeup', 'Close-up of cardamom pods, cinnamon quills and peppercorns in a wooden bowl', { sizes: '(max-width:900px) 70vw, 30vw' })}</div>
-  </div>
-</section>
-
-<!-- Products: real cutouts drift into place, then the range -->
-<section class="constellation bg-cream" id="products" aria-labelledby="products-h">
-  <div class="constellation__stage" data-constellation>
-    ${[['cinnamon', 1, 6, 18, 300, -18, 1.1], ['cardamom', 2, 78, 12, 150, 24, .8], ['peppercorn', 1, 88, 64, 70, 0, 1.3], ['clove', 2, 12, 70, 110, -30, .9], ['star-anise', 1, 70, 74, 130, 12, .7], ['peppercorn', 3, 24, 40, 44, 0, .5], ['cardamom', 4, 60, 30, 96, -40, .45], ['nutmeg', 1, 46, 82, 74, 0, 1.0], ['chilli', 2, 90, 36, 150, 40, .6], ['cinnamon', 2, 54, 6, 190, 8, .35]].map(([n, v, x, y, w, rot, depth], i) => `<img class="cobj" src="${sprite(r, n, v)}" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:${x}%;--y:${y}%;--w:${w}px;--rot:${rot}deg;--depth:${depth};--i:${i}" data-depth="${depth}">`).join('')}
-    <div class="constellation__copy">
-      <span class="eyebrow">Our products</span>
-      <h2 id="products-h" data-split>Ingredients <em class="accent">with an origin.</em></h2>
-      <p class="lead rv" style="margin:24px auto 0;text-align:center">Carefully sourced spices selected for quality, consistency and commercial requirements.</p>
-    </div>
-  </div>
-  <div class="wrap collection">
-    ${filterBar(false, false)}
-    <div class="pgrid pgrid--5" data-filter-grid>${products.map((p, i) => pcard(r, p, i)).join('')}</div>
-    <p class="results" data-results aria-live="polite" style="margin-top:18px"></p>
-    <div class="empty" data-empty><p>No products in this group yet.</p><button class="link" type="button" data-reset>Show all products</button></div>
-    <div style="margin-top:28px"><a class="link" href="products.html">Browse the full product range →</a></div>
-  </div>
-</section>
-
-${cardamomFeature(r, { home: true })}
-
-<!-- Quality reveal: golden spice dust disperses with scroll -->
-<section class="dust-scene" aria-labelledby="quality-reveal-h" data-dust>
-  <div class="dust-scene__sticky">
-    <div class="dust-scene__img">${img(r, 'assortment', 'Star anise, cloves, cassia bark, black pepper and other whole spices sorted side by side', { sizes: '100vw' })}</div>
-    <canvas aria-hidden="true"></canvas>
-    <div class="wrap dust-scene__copy">
-      <span class="eyebrow">Quality</span>
-      <h2 id="quality-reveal-h">Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em></h2>
-    </div>
-  </div>
-</section>
-
-<!-- The journey of a spice: sticky storytelling, origin to client -->
-<section class="ss on-dark" id="journey" aria-labelledby="journey-h">
-  <div class="wrap ss__intro">
-    <div class="head">
-      <div><span class="eyebrow">The journey of a spice</span><h2 id="journey-h" data-split>From the vine <em class="accent">to your door.</em></h2></div>
-      <div class="rv"><p class="lead">Follow a spice through the supply chain. Stages marked <span class="tag tag--role" style="margin:0 4px">Merchantora</span> are part of how Merchantora works; stages marked <span class="tag tag--illus" style="margin:0 4px">With partners</span> show the wider chain carried out with partners.</p></div>
-    </div>
-  </div>
-  <div class="wrap ss__body" data-story>
-    <div class="ss__steps">
-      ${storyStages(r, 'i').map((s, i) => `<article class="ss__step" id="stage-${i + 1}" data-step="${i}">
-        <figure class="ss__frame ss__frame--inline" aria-hidden="true">${s.frame}</figure>
-        <span class="ss__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-        <span class="ss__k">${s.k}</span>
-        <h3>${s.t}</h3>
-        <p>${s.p}</p>
-        <span class="tag ${s.role ? 'tag--role' : 'tag--illus'}">${s.role ? 'Merchantora' : 'With partners'}</span>
-        ${s.link ? `<a class="link" href="${r}${s.link[0]}">${s.link[1]} →</a>` : ''}
-        ${s.cta ? `<div class="ss__cta"><a class="btn btn--gold" href="${r}contact.html">Start an enquiry ${arrow}</a><a class="btn btn--ghost" href="https://wa.me/${company.whatsapp}" rel="noopener">WhatsApp</a></div>` : ''}
-      </article>`).join('')}
-    </div>
-    <div class="ss__viewer" aria-hidden="true">
-      <div class="ss__frames">${storyStages(r, 'v').map((s, i) => `<figure class="ss__frame" data-frame="${i}">${s.frame}</figure>`).join('')}</div>
-      <div class="ss__rail"><i class="ss__fill"></i>${storyStages(r).map((s, i) => `<b style="--t:${i / 7}">${String(i + 1).padStart(2, '0')}</b>`).join('')}</div>
-      <div class="ss__count"><b data-story-n>01</b><span>/ 08</span><em data-story-k>${storyStages(r)[0].k}</em></div>
-    </div>
-  </div>
-  <div class="wrap ss__outro"><p class="note">Stage photography is representative of the spices and origins Merchantora works with.</p></div>
-</section>
-
-<section class="section bg-deep on-dark" id="solutions" aria-labelledby="why-h">
+<section class="hsec bg-ivory" id="products" aria-labelledby="products-h">
   <div class="wrap">
-    <div class="head"><div><span class="eyebrow">Why Merchantora</span><h2 id="why-h" data-split>Built for buyers <em class="accent">who can’t compromise.</em></h2></div></div>
-    <div class="why">
-      ${[['Source first', 'Trusted relationships closer to origin.'], ['Market intelligence', 'Data-driven commodity insights.'], ['Quality control', 'Specification-based inspection and verification.'], ['Reliable execution', 'Coordinated sourcing and shipment processes.'], ['Global reach', 'Connecting origins with international buyers.']].map(([h, p], i) => `<div class="why__row rv" style="--d:${i * 0.06}s"><b>${String(i + 1).padStart(2, '0')}</b><h3>${h}</h3><p>${p}</p></div>`).join('')}
+    <div class="shead">
+      <div><span class="eyebrow">Product portfolio</span><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div>
+      <div><p>Carefully sourced whole spices selected for quality, consistency and commercial requirements.</p><a class="link" href="products.html">View all products ${arrow}</a></div>
     </div>
+    <div class="pgrid pgrid--5">${products.map((p, i) => pcard(r, p, i)).join('')}</div>
   </div>
 </section>
 
-<section class="section bg-ivory" id="industries" aria-labelledby="ind-h">
+<section class="hsec bg-cream" id="approach" aria-labelledby="approach-h">
   <div class="wrap">
-    <div class="head"><div><span class="eyebrow">Who we work with</span><h2 id="ind-h" data-split>Built around <em class="accent">your business.</em></h2></div></div>
-    <div class="bento">
-      ${[['Food Manufacturers', 'Consistent specifications for production at scale.'], ['Importers', 'Reliable origin supply and documentation.'], ['Wholesalers & Traders', 'Flexible volumes and clear pricing.'], ['HoReCa', 'Dependable quality for professional kitchens.'], ['Private Label Brands', 'Sourcing through to branded packs.'], ['Ingredient Companies', 'Raw materials with traceable origin.']].map(([h, p], i) => `<div class="tile rv" style="--d:${i * 0.05}s"><b>${String(i + 1).padStart(2, '0')}</b><div><h3>${esc(h)}</h3><p>${p}</p></div></div>`).join('')}
+    <div class="shead">
+      <div><span class="eyebrow">The Merchantora approach</span><h2 id="approach-h">Closer to origin. <em class="accent">More confidence in every shipment.</em></h2></div>
+      <div><p>Merchantora sits between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers from its base in Kochi, Kerala.</p></div>
     </div>
+    <figure class="approach__photo">${img(r, 'kerala-harvest', 'A grower in the Kerala highlands carrying a basket of freshly picked cardamom and green pepper', { sizes: '(max-width:1440px) 100vw, 1380px', attrs: 'style="object-position:60% 45%"' })}<figcaption>Kerala, India: a key origin for black pepper and cardamom.</figcaption></figure>
+    <ol class="stages">${approach.map(([t, d], i) => `<li><span class="stages__n">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
   </div>
 </section>
 
-<section class="pl-band on-dark" id="private" aria-labelledby="pl-h">
-  <div class="pl-band__img"><span data-parallax=".14" style="position:absolute;inset:-8% 0">${img(r, 'packaging-retail', 'Unbranded kraft pouches and glass jars filled with cardamom, black pepper, cassia and star anise', { sizes: '100vw' })}</span></div>
-  <div class="wrap pl-band__copy">
-    <span class="eyebrow">Private label</span>
-    <h2 id="pl-h" data-split>From ingredient <em class="accent">to brand.</em></h2>
-    <p class="lead rv" style="margin:22px 0 30px">Sourcing and private-label spice solutions, from specification to finished pack.</p>
-    <a class="btn btn--gold rv" href="private-label.html">Explore Private Label ${arrow}</a>
+<section class="hsec bg-ivory" id="buyers" aria-labelledby="buyers-h">
+  <div class="wrap serve">
+    <div><span class="eyebrow">Who we serve</span><h2 id="buyers-h">Built around the needs of <em class="accent">global buyers.</em></h2></div>
+    <dl class="serve__list">${serve.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
   </div>
 </section>
 
-<section class="section bg-ivory" id="insights" aria-labelledby="ins-h">
-  <div class="wrap">
-    <div class="head"><div><span class="eyebrow">Insights</span><h2 id="ins-h" data-split>Inside <em class="accent">the spice trade.</em></h2></div><div class="rv"><a class="link" href="insights.html">Market intelligence →</a></div></div>
-    <div class="icards">${[['Market Intelligence', 'Reading the pepper market', 'Understanding the forces behind pepper market movement.'], ['Origin Stories', 'A harvest season in Kerala', 'A closer look at the origin and seasonality behind supply.'], ['Commodity Insights', 'Cardamom: grade and seasonality', 'How grade and harvest timing influence cardamom sourcing.'], ['Industry Trends', 'From origin to port', 'What happens between origin supply and export shipment.']].map(([k, h, p], i) => `<article class="icard rv" style="--d:${i * 0.08}s"><span class="label">${k}</span><div><h3>${h}</h3><p>${p}</p><span class="soon">Article coming soon</span></div></article>`).join('')}</div>
+<section class="enquire on-dark" aria-labelledby="enquire-h">
+  <div class="wrap enquire__inner">
+    <span class="eyebrow">Start a conversation</span>
+    <h2 id="enquire-h">Let’s build your next <em class="accent">sourcing partnership.</em></h2>
+    <p>Tell us what you need. We’ll work with you to explore the right product, specification, volume and supply requirements.</p>
+    <div class="enquire__ctas"><a class="btn btn--gold" href="contact.html">Start an Enquiry ${arrow}</a><a class="btn btn--ghost" href="https://wa.me/${company.whatsapp}" rel="noopener">Contact Us on WhatsApp</a></div>
   </div>
-</section>
-
-<section class="section bg-cream" id="about" aria-labelledby="about-h">
-  <div class="wrap story">
-    <div><span class="eyebrow">Company story</span><h2 id="about-h" data-split>Building a smarter <em class="accent">way to source.</em></h2><p class="lead rv" style="margin-top:22px">Merchantora is a modern evolution of traditional commodity sourcing, based in Kochi, Kerala.</p><div class="rv" style="margin-top:28px"><a class="link" href="about.html">About Merchantora →</a></div></div>
-    <div class="tl rv">${[['Better information', 'Price and supply monitoring that informs every decision.'], ['Better sourcing', 'Specification-led supply, closer to origin.'], ['Better relationships', 'Long-term partnerships with growers and buyers.'], ['Better execution', 'Enquiry to shipment, coordinated.']].map(([h, p]) => `<div><h3>${h}</h3><p class="muted">${p}</p></div>`).join('')}</div>
-  </div>
-</section>
-
-${cta(r)}`,
+</section>`,
 });
 
 /* --------------------------------------------------------------- PRODUCTS */
@@ -420,7 +297,7 @@ page({
   title: 'Products | Merchantora',
   description: 'Black pepper, cardamom, cassia, star anise, nutmeg & mace, cloves, dry ginger, red chilli, cumin and coriander, sourced closer to origin and aligned to buyer specification.',
   body: r => `
-${phero(r, { variant: 'band', eyebrow: 'Products', title: 'Ingredients <em class="accent">with an origin.</em>', text: 'A focused range of premium spices sourced closer to origin, selected around specification, seasonality, consistency and commercial requirements.', image: 'flatlay', alt: 'Cardamom, star anise, black pepper, cinnamon, cumin, chilli flakes, cloves and coriander laid out on wood', crumbs: ['Products'], cutouts: [['star-anise', 3, 120, 84, 8, 14, 1.3], ['cinnamon', 1, 260, 70, 30, -14, 1.8, 2], ['cardamom', 2, 96, 93, 42, 30, .9]] })}
+${phero(r, { variant: 'band', eyebrow: 'Products', title: 'Ingredients <em class="accent">with an origin.</em>', text: 'A focused range of premium spices sourced closer to origin, selected around specification, seasonality, consistency and commercial requirements.', image: 'flatlay', alt: 'Cardamom, star anise, black pepper, cinnamon, cumin, chilli flakes, cloves and coriander laid out on wood', crumbs: ['Products'] })}
 <section class="section bg-ivory" aria-labelledby="range-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Product range</span><h2 id="range-h" data-split>Premium spices for <em class="accent">demanding buyers.</em></h2></div><p class="lead rv">Merchantora works with origin supply to provide spices suited to food manufacturing, importing, wholesale, HoReCa and private-label requirements.</p></div>
@@ -546,7 +423,7 @@ page({
   title: 'Sourcing | Merchantora',
   description: 'Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and supplier capability.',
   body: r => `
-${phero(r, { variant: 'full', eyebrow: 'Sourcing', title: 'Sourced where <em class="accent">quality begins.</em>', text: 'Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and supplier capability.', image: 'cardamom-hills', alt: 'Cardamom pods on a stone ledge above misty Kerala hills', focus: '50% 60%', crumbs: ['Sourcing'], cutouts: [['cardamom', 4, 120, 88, 24, -24, 1.5], ['cardamom', 2, 70, 78, 62, 40, .8, 1], ['peppercorn', 4, 44, 94, 72, 0, 1.1]] })}
+${phero(r, { variant: 'full', eyebrow: 'Sourcing', title: 'Sourced where <em class="accent">quality begins.</em>', text: 'Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and supplier capability.', image: 'cardamom-hills', alt: 'Cardamom pods on a stone ledge above misty Kerala hills', focus: '50% 60%', crumbs: ['Sourcing'] })}
 <section class="split bg-ivory" aria-labelledby="o-h">
   <div class="split__media"><span data-parallax=".1" style="position:absolute;inset:0">${img(r, 'pepper-plantation', 'A grower harvesting pepper on a hillside plantation in Kerala', { sizes: '(max-width:900px) 100vw, 50vw' })}</span><div class="pin" style="--px:40%;--py:55%"><span>Kerala<br>India</span></div><figure class="split__inset rv-img">${img(r, 'harvest-hands', 'Hands holding freshly picked cardamom capsules', { sizes: '280px' })}</figure></div>
   <div class="split__body">
@@ -576,7 +453,7 @@ page({
   title: 'Quality | Merchantora',
   description: 'Quality is managed across sourcing, inspection, testing, verification and shipment so the agreed specification remains visible throughout the order.',
   body: r => `
-${phero(r, { variant: 'split', eyebrow: 'Quality', title: 'Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em>', text: 'Quality is managed across sourcing, inspection, testing, verification and shipment so the agreed specification remains visible throughout the order.', image: 'spices-dark', alt: 'Close detail of green cardamom, cloves, black pepper and cinnamon', focus: '40% 60%', crumbs: ['Quality'], cutouts: [['clove', 2, 110, 47, 80, -30, 1.6], ['peppercorn', 1, 52, 52, 22, 0, .9]] })}
+${phero(r, { variant: 'split', eyebrow: 'Quality', title: 'Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em>', text: 'Quality is managed across sourcing, inspection, testing, verification and shipment so the agreed specification remains visible throughout the order.', image: 'spices-dark', alt: 'Close detail of green cardamom, cloves, black pepper and cinnamon', focus: '40% 60%', crumbs: ['Quality'] })}
 <section class="section bg-ivory grain" aria-labelledby="qc-h">
   <div class="wrap qflow">
     <div class="qflow__media rv-img">
@@ -611,12 +488,12 @@ const exportScene = (r) => `
     <div class="ship-scene__stage">
       <div class="ship-scene__photo" aria-hidden="true">${img(r, 'port', '', { sizes: '100vw', attrs: 'style="object-position:50% 62%"' })}</div>
       <svg class="ship-scene__map" viewBox="0 0 1200 520" aria-hidden="true">
-        <defs><linearGradient id="sea" x1="0" x2="1"><stop offset="0" stop-color="#173f31"/><stop offset="1" stop-color="#0f2f24"/></linearGradient></defs>
+        <defs><linearGradient id="sea" x1="0" x2="1"><stop offset="0" stop-color="#2e2b24"/><stop offset="1" stop-color="#23211c"/></linearGradient></defs>
         <path d="M640 0 H1200 V520 H560 C 600 420, 590 300, 620 220 C 640 160, 610 60, 640 0 Z" fill="url(#sea)" opacity=".75"/>
         <g fill="none" stroke="rgba(245,239,227,.08)">${Array.from({ length: 8 }, (_, i) => `<path d="M${700 + i * 60} 0 C ${680 + i * 60} 200, ${720 + i * 60} 340, ${700 + i * 60} 520"/>`).join('')}</g>
         <path id="ship-route" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="rgba(245,239,227,.22)" stroke-width="2" stroke-dasharray="4 10"/>
-        <path class="ship-scene__trail" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="#e3a72f" stroke-width="3" stroke-linecap="round"/>
-        ${[[90, 400, 'Warehouse'], [330, 300, 'Inland'], [560, 260, 'Port'], [860, 150, 'Ocean'], [1120, 170, 'Delivery']].map(([x, y, t], i) => `<g class="ship-stop" data-stop="${i}" transform="translate(${x} ${y})"><circle r="26" fill="#0b231b" stroke="rgba(245,239,227,.35)" stroke-width="1.5"/><circle class="ship-stop__ring" r="26" fill="none" stroke="#e3a72f" stroke-width="2"/><g class="ship-stop__icon" fill="none" stroke="#f5efe3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${[
+        <path class="ship-scene__trail" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="#c39b62" stroke-width="3" stroke-linecap="round"/>
+        ${[[90, 400, 'Warehouse'], [330, 300, 'Inland'], [560, 260, 'Port'], [860, 150, 'Ocean'], [1120, 170, 'Delivery']].map(([x, y, t], i) => `<g class="ship-stop" data-stop="${i}" transform="translate(${x} ${y})"><circle r="26" fill="#1a1915" stroke="rgba(245,239,227,.35)" stroke-width="1.5"/><circle class="ship-stop__ring" r="26" fill="none" stroke="#c39b62" stroke-width="2"/><g class="ship-stop__icon" fill="none" stroke="#f5efe3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${[
           '<path d="M-12 10 V-4 L0 -12 L12 -4 V10 Z M-5 10 V2 H5 V10"/>',
           '<path d="M-14 6 V-6 H4 V6 M4 -2 H10 L14 2 V6 H-14"/><circle cx="-8" cy="8" r="3"/><circle cx="8" cy="8" r="3"/>',
           '<path d="M-12 10 H12 M-8 10 V-10 M-8 -10 H8 M4 -10 V-2 M0 -2 H8 V4 H0 Z"/>',
@@ -624,7 +501,7 @@ const exportScene = (r) => `
           '<path d="M-10 -2 L0 -10 L10 -2 V10 H-10 Z M-4 10 V2 H4 V10"/>'][i]}</g><text y="50" text-anchor="middle" fill="#f5efe3" font-family="Hanken Grotesk" font-size="15">${t}</text></g>`).join('')}
         <g class="ship-scene__pkg"><g class="ship-scene__pkg-inner">
           <rect x="-22" y="-18" width="44" height="34" rx="3" fill="#c98f55"/><rect x="-22" y="-18" width="44" height="9" rx="2" fill="#dba872"/>
-          <rect x="-4" y="-18" width="8" height="34" fill="#0f2f24" opacity=".85"/><text x="0" y="12" text-anchor="middle" font-family="Fraunces" font-size="8" fill="#0f2f24">M</text>
+          <rect x="-4" y="-18" width="8" height="34" fill="#23211c" opacity=".85"/><text x="0" y="12" text-anchor="middle" font-family="Fraunces" font-size="8" fill="#23211c">M</text>
         </g></g>
       </svg>
     </div>
@@ -688,7 +565,6 @@ const packScene = (r) => {
       </div>
       <div class="pack-scene__stage">
         ${steps.map(([h, , im, alt], i) => `<figure class="pk-frame" data-pk="${i}">${img(r, im, alt, { sizes: '(max-width:900px) 100vw, 56vw' })}<figcaption><b>${String(i + 1).padStart(2, '0')}</b>${h}</figcaption></figure>`).join('')}
-        ${floats(r, [['peppercorn', 2, 40, 8, 20, 0, 1.6], ['peppercorn', 6, 30, 92, 64, 0, 1.2], ['cardamom', 3, 84, 88, 12, 30, 2]])}
       </div>
     </div>
   </div>
@@ -700,7 +576,7 @@ page({
   title: 'Private Label | Merchantora',
   description: 'Sourcing and private-label spice solutions from specification to finished pack, designed around your brand and market requirements.',
   body: r => `
-${phero(r, { variant: 'split', eyebrow: 'Private Label', title: 'From ingredient <em class="accent">to brand.</em>', text: 'Sourcing and private-label spice solutions from specification to finished pack, designed around your brand and market requirements.', image: 'packaging-retail', alt: 'Unbranded kraft pouches and glass jars filled with whole spices', focus: '30% 60%', crumbs: ['Private Label'], cutouts: [['cardamom', 6, 90, 46, 78, 20, 1.4], ['cinnamon', 2, 200, 52, 14, -12, 1.1]] })}
+${phero(r, { variant: 'split', eyebrow: 'Private Label', title: 'From ingredient <em class="accent">to brand.</em>', text: 'Sourcing and private-label spice solutions from specification to finished pack, designed around your brand and market requirements.', image: 'packaging-retail', alt: 'Unbranded kraft pouches and glass jars filled with whole spices', focus: '30% 60%', crumbs: ['Private Label'] })}
 <section class="section bg-ivory" aria-labelledby="pp-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Private label</span><h2 id="pp-h" data-split>A supply partner <em class="accent">behind the brand.</em></h2></div><p class="lead rv">We support brands that need more than bulk ingredients: from product selection and specification through packaging and finished-pack execution.</p></div>
@@ -723,7 +599,7 @@ page({
   title: 'Insights | Merchantora',
   description: 'Market movement, supply trends, origin signals and demand trends brought together so buyers can source with greater visibility.',
   body: r => `
-${phero(r, { variant: 'band', eyebrow: 'Market Intelligence', title: 'Trade with <em class="accent">better intelligence.</em>', text: 'Market movement, supply trends, origin signals and demand trends brought together so buyers can source with greater visibility.', image: 'pepper-green', alt: 'Black peppercorns in a wooden bowl with cloves, star anise, cinnamon and bay leaves on green', focus: '50% 55%', crumbs: ['Insights'], cutouts: [['peppercorn', 5, 56, 86, 12, 0, 1.2], ['star-anise', 4, 96, 92, 34, 20, .8]] })}
+${phero(r, { variant: 'band', eyebrow: 'Market Intelligence', title: 'Trade with <em class="accent">better intelligence.</em>', text: 'Market movement, supply trends, origin signals and demand trends brought together so buyers can source with greater visibility.', image: 'pepper-green', alt: 'Black peppercorns in a wooden bowl with cloves, star anise, cinnamon and bay leaves on green', focus: '50% 55%', crumbs: ['Insights'] })}
 <section class="section bg-ivory" aria-labelledby="mi-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Market intelligence</span><h2 id="mi-h" data-split>Information that supports <em class="accent">better sourcing decisions.</em></h2></div><p class="lead rv">Commodity markets move with harvests, weather, supply, logistics, demand and origin conditions. Merchantora turns these signals into practical sourcing context.</p></div>
@@ -731,7 +607,7 @@ ${phero(r, { variant: 'band', eyebrow: 'Market Intelligence', title: 'Trade with
       <div class="pane">
         <h3>Market movement</h3><p class="note">Conceptual illustration. Live data to be connected.</p>
         <div class="tabs" role="group" aria-label="Commodity">${['Black pepper', 'Cardamom', 'Cumin'].map((t, i) => `<button class="chip" type="button" data-series="${i}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
-        <svg class="chart" data-chart='${JSON.stringify(chartSeries)}' viewBox="0 0 600 220" width="100%" role="img" aria-label="Illustrative trend line, not real market data"><g stroke="rgba(31,29,25,.08)"><path d="M0 40H600M0 110H600M0 180H600"/></g><path class="ln" stroke="#173f31" stroke-width="2.6" d=""/></svg>
+        <svg class="chart" data-chart='${JSON.stringify(chartSeries)}' viewBox="0 0 600 220" width="100%" role="img" aria-label="Illustrative trend line, not real market data"><g stroke="rgba(31,29,25,.08)"><path d="M0 40H600M0 110H600M0 180H600"/></g><path class="ln" stroke="#6b5537" stroke-width="2.6" d=""/></svg>
       </div>
       <div class="pane" data-bars><h3>Signals</h3><p class="note">Illustrative indicators.</p><div class="bars">${[['Supply trends', 'Stable', 68], ['Origin signals', 'Watching', 52], ['Demand trends', 'Rising', 80], ['Market movement', 'Active', 60]].map(([a, b, w]) => `<div><span>${a}<em>${b}</em></span><i><b data-w="${w}"></b></i></div>`).join('')}</div></div>
     </div>
@@ -752,7 +628,7 @@ page({
   title: 'About | Merchantora',
   description: 'Merchantora is a modern evolution of traditional commodity sourcing, bringing together origin relationships, market intelligence, quality control and reliable execution.',
   body: r => `
-${phero(r, { variant: 'full', eyebrow: 'Company Story', title: 'Building a smarter <em class="accent">way to source.</em>', text: 'Merchantora is a modern evolution of traditional commodity sourcing, bringing together origin relationships, market intelligence, quality control and reliable execution.', image: 'basket-spread', alt: 'Whole spices gathered in a woven basket among green leaves', focus: '60% 50%', crumbs: ['About'], cutouts: [['nutmeg', 2, 80, 90, 70, 10, 1.3], ['cinnamon', 3, 180, 82, 18, -20, .9, 1]] })}
+${phero(r, { variant: 'full', eyebrow: 'Company Story', title: 'Building a smarter <em class="accent">way to source.</em>', text: 'Merchantora is a modern evolution of traditional commodity sourcing, bringing together origin relationships, market intelligence, quality control and reliable execution.', image: 'basket-spread', alt: 'Whole spices gathered in a woven basket among green leaves', focus: '60% 50%', crumbs: ['About'] })}
 <section class="section bg-ivory grain" aria-labelledby="who-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Who we are</span><h2 id="who-h" data-split>Closer to origin. <em class="accent">Closer to what matters.</em></h2></div><p class="lead rv">We sit between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers. Based in Kochi, Kerala.</p></div>

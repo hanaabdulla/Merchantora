@@ -6,26 +6,27 @@ Master files for every photograph and cutout on the site. Nothing here is served
 
 | File | Used for | Origin |
 | --- | --- | --- |
-| hero-spices | Homepage hero | Generated, photorealistic; upscaled 1536 → 2048 px (a native high-resolution studio shot would be the upgrade) |
-| origin-harvest | Journey 01 Origin, Sourcing CTA | Supplied by Merchantora |
-| harvest-hands | Journey 01 inset, Sourcing split | Supplied by Merchantora |
-| bowl-closeup | Homepage intro | Supplied by Merchantora |
-| spices-dark | Quality hero, Journey 08, homepage and About CTAs | Supplied by Merchantora |
-| basket-spread | Homepage intro, About hero, Products CTA | Supplied by Merchantora |
+| hero-origin | Homepage hero | Supplied by Merchantora |
+| b-&lt;product&gt; | Product cards (homepage, products page, related products) | Cropped from one supplied set of ten bowls (same bowls, light and surface), 640 px square |
+| kerala-harvest | Homepage "Merchantora approach" | Supplied by Merchantora |
+| origin-harvest | Sourcing CTA | Supplied by Merchantora |
+| harvest-hands | Sourcing split | Supplied by Merchantora |
+| spices-dark | Quality hero, About CTA | Supplied by Merchantora |
+| basket-spread | About hero, Products CTA | Supplied by Merchantora |
 | flatlay | Products hero | Supplied by Merchantora |
 | pepper-green | Insights hero | Supplied by Merchantora |
-| cardamom-macro | Cardamom feature (home and cardamom page) | Supplied by Merchantora |
-| assortment | Homepage quality reveal, Quality CTA | Supplied by Merchantora |
-| p-&lt;product&gt; | One photograph per product (cards and product heroes) | Generated, photorealistic |
-| inspection | Journey 03, Quality flow | Generated, photorealistic |
-| processing | Journey 04, packing sequence "Sort" | Generated, photorealistic |
-| packing-pour | Journey 05, packing sequence "Pour" | Generated, photorealistic |
-| packaging-retail | Private-label hero and band, Journey 05 inset, packing "Pack" | Generated, photorealistic |
-| sealed-sacks | Journey 06 inset, packing "Seal", Private-label CTA | Generated, photorealistic |
-| shipment | Export hero, Journey 06 | Generated, photorealistic |
+| cardamom-macro | Cardamom page feature | Supplied by Merchantora |
+| assortment | Quality CTA | Supplied by Merchantora |
+| p-&lt;product&gt; | Product page heroes | Generated, photorealistic |
+| inspection | Quality flow | Generated, photorealistic |
+| processing | Packing sequence "Sort" | Generated, photorealistic |
+| packing-pour | Packing sequence "Pour" | Generated, photorealistic |
+| packaging-retail | Private-label hero, packing "Pack" | Generated, photorealistic |
+| sealed-sacks | Packing "Seal", Private-label CTA | Generated, photorealistic |
+| shipment | Export hero | Generated, photorealistic |
 | warehouse | Export CTA | Generated, photorealistic |
 
-Four older photographs were kept as WebP only and have no master here: `harvest-vine` (Journey 02), `cardamom-hills` (Sourcing hero), `pepper-plantation` (Sourcing, Insights) and `port` (Export shipment scene). Their sizes are listed directly in `scripts/data.mjs`.
+Three older photographs were kept as WebP only and have no master here: `cardamom-hills` (Sourcing hero), `pepper-plantation` (Sourcing, Insights) and `port` (Export shipment scene). Their sizes are listed directly in `scripts/data.mjs`.
 
 Rules every image here follows:
 
