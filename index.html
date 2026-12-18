@@ -16,8 +16,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="preload" as="image" href="assets/video/hero-poster.webp" type="image/webp" media="(min-width:641px)">
-<link rel="preload" as="image" href="assets/video/hero-poster-640.webp" type="image/webp" media="(max-width:640px)">
+<link rel="preload" as="image" href="assets/img/spices/basket.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/site.css?v=20261218">
 <script src="assets/js/site.js?v=20261218" defer></script>
 <script src="assets/js/scenes.js?v=20261218" defer></script>
@@ -46,123 +45,124 @@
 </div>
 <main id="main">
 
-<section class="hero on-dark" aria-label="Introduction">
-  <div class="hero__media" aria-hidden="true">
-    <picture><source media="(max-width:640px)" srcset="assets/video/hero-poster-640.webp"><img src="assets/video/hero-poster.webp" width="1280" height="720" alt="" fetchpriority="high"></picture>
-    <video muted loop playsinline preload="none" data-src-webm="assets/video/hero.webm" data-src-mp4="assets/video/hero.mp4"></video>
+<section class="hero on-dark" aria-label="Introduction" data-hero>
+  
+  <div class="hero__studio" aria-hidden="true"></div>
+  <canvas class="hero__dust" aria-hidden="true"></canvas>
+  <div class="hero__amb hero__amb--back" aria-hidden="true" data-depth=".35"><span class="amb" style="--x:58%;--t:26s;--dl:-4s;--dx:3vw;--spin:160deg"><img src="assets/img/spices/star-anise-2.webp" width="46" height="51" alt="" decoding="async"></span><span class="amb" style="--x:78%;--t:30s;--dl:-17s;--dx:-4vw;--spin:120deg"><img src="assets/img/spices/cinnamon-2.webp" width="120" height="31" alt="" decoding="async"></span><span class="amb" style="--x:92%;--t:24s;--dl:-9s;--dx:2vw;--spin:200deg"><img src="assets/img/spices/clove-1.webp" width="54" height="27" alt="" decoding="async"></span><span class="amb" style="--x:66%;--t:28s;--dl:-22s;--dx:-3vw;--spin:180deg"><img src="assets/img/spices/cardamom-3.webp" width="48" height="25" alt="" decoding="async"></span><span class="amb" style="--x:50%;--t:32s;--dl:-12s;--dx:4vw;--spin:140deg"><img src="assets/img/spices/chilli-1.webp" width="84" height="26" alt="" decoding="async"></span></div>
+  <div class="hero__amb hero__amb--mid" aria-hidden="true" data-depth=".8"><span class="amb" style="--x:86%;--t:21s;--dl:-6s;--dx:-5vw;--spin:110deg"><img src="assets/img/spices/cinnamon-1.webp" width="210" height="51" alt="" decoding="async"></span><span class="amb" style="--x:60%;--t:19s;--dl:-13s;--dx:4vw;--spin:150deg"><img src="assets/img/spices/chilli-2.webp" width="150" height="38" alt="" decoding="async"></span><span class="amb" style="--x:96%;--t:23s;--dl:-2s;--dx:-3vw;--spin:90deg"><img src="assets/img/spices/ginger-1.webp" width="120" height="111" alt="" decoding="async"></span><span class="amb" style="--x:72%;--t:18s;--dl:-10s;--dx:3vw;--spin:200deg"><img src="assets/img/spices/star-anise-1.webp" width="92" height="98" alt="" decoding="async"></span></div>
+  <div class="hero__stage" aria-hidden="true">
+    <img class="hero__basket" src="assets/img/spices/basket.webp" width="963" height="616" alt="" fetchpriority="high">
+    <canvas class="hero__pour" data-pour="assets/img/spices/cardamom-1.webp,assets/img/spices/cardamom-2.webp,assets/img/spices/cardamom-3.webp,assets/img/spices/cardamom-4.webp,assets/img/spices/cardamom-5.webp,assets/img/spices/cardamom-6.webp|assets/img/spices/peppercorn-1.webp,assets/img/spices/peppercorn-2.webp,assets/img/spices/peppercorn-3.webp,assets/img/spices/peppercorn-4.webp,assets/img/spices/peppercorn-5.webp,assets/img/spices/peppercorn-6.webp|assets/img/spices/clove-1.webp,assets/img/spices/clove-2.webp,assets/img/spices/clove-3.webp,assets/img/spices/clove-4.webp,assets/img/spices/clove-5.webp|assets/img/spices/star-anise-1.webp,assets/img/spices/star-anise-2.webp,assets/img/spices/star-anise-3.webp,assets/img/spices/star-anise-4.webp|assets/img/spices/nutmeg-1.webp,assets/img/spices/nutmeg-2.webp,assets/img/spices/nutmeg-3.webp" data-basket="assets/img/spices/basket.webp|assets/img/spices/basket-front.webp"></canvas>
   </div>
-  <div class="hero__shade"></div>
-  <div class="spices" aria-hidden="true"><div class="dust"><i style="--x:0%;--y:0%;--t:9s;--dl:0s;--s:2px"></i><i style="--x:37%;--y:53%;--t:11s;--dl:-1.3s;--s:3px"></i><i style="--x:74%;--y:6%;--t:13s;--dl:-2.6s;--s:4px"></i><i style="--x:11%;--y:59%;--t:15s;--dl:-3.9000000000000004s;--s:2px"></i><i style="--x:48%;--y:12%;--t:17s;--dl:-5.2s;--s:3px"></i><i style="--x:85%;--y:65%;--t:19s;--dl:-6.5s;--s:4px"></i><i style="--x:22%;--y:18%;--t:21s;--dl:-7.800000000000001s;--s:2px"></i><i style="--x:59%;--y:71%;--t:9s;--dl:-9.1s;--s:3px"></i><i style="--x:96%;--y:24%;--t:11s;--dl:-10.4s;--s:4px"></i><i style="--x:33%;--y:77%;--t:13s;--dl:-11.700000000000001s;--s:2px"></i><i style="--x:70%;--y:30%;--t:15s;--dl:-1s;--s:3px"></i><i style="--x:7%;--y:83%;--t:17s;--dl:-2.3000000000000007s;--s:4px"></i><i style="--x:44%;--y:36%;--t:19s;--dl:-3.6000000000000014s;--s:2px"></i><i style="--x:81%;--y:89%;--t:21s;--dl:-4.900000000000002s;--s:3px"></i><i style="--x:18%;--y:42%;--t:9s;--dl:-6.199999999999999s;--s:4px"></i><i style="--x:55%;--y:95%;--t:11s;--dl:-7.5s;--s:2px"></i><i style="--x:92%;--y:48%;--t:13s;--dl:-8.8s;--s:3px"></i><i style="--x:29%;--y:1%;--t:15s;--dl:-10.100000000000001s;--s:4px"></i><i style="--x:66%;--y:54%;--t:17s;--dl:-11.400000000000002s;--s:2px"></i><i style="--x:3%;--y:7%;--t:19s;--dl:-0.6999999999999993s;--s:3px"></i><i style="--x:40%;--y:60%;--t:21s;--dl:-2s;--s:4px"></i><i style="--x:77%;--y:13%;--t:9s;--dl:-3.3000000000000007s;--s:2px"></i><i style="--x:14%;--y:66%;--t:11s;--dl:-4.600000000000001s;--s:3px"></i><i style="--x:51%;--y:19%;--t:13s;--dl:-5.900000000000002s;--s:4px"></i><i style="--x:88%;--y:72%;--t:15s;--dl:-7.200000000000003s;--s:2px"></i><i style="--x:25%;--y:25%;--t:17s;--dl:-8.5s;--s:3px"></i></div><div class="spice-layer spice-layer--back" data-depth="0.25"><span class="spice spice--peppercorn" style="--x:8%;--t:26s;--dl:-3s;--dx:2vw;--r0:0deg;--rs:-300deg"><img src="assets/img/sprites/peppercorn.webp" width="16" height="16" alt="" decoding="async"></span><span class="spice spice--cardamom" style="--x:22%;--t:30s;--dl:-18s;--dx:-3vw;--r0:47deg;--rs:300deg"><img src="assets/img/sprites/cardamom.webp" width="34" height="20" alt="" decoding="async"></span><span class="spice spice--clove" style="--x:37%;--t:28s;--dl:-9s;--dx:3vw;--r0:94deg;--rs:-300deg"><img src="assets/img/sprites/clove.webp" width="26" height="52" alt="" decoding="async"></span><span class="spice spice--peppercorn" style="--x:55%;--t:24s;--dl:-15s;--dx:-2vw;--r0:141deg;--rs:300deg"><img src="assets/img/sprites/peppercorn.webp" width="14" height="14" alt="" decoding="async"></span><span class="spice spice--cardamom" style="--x:71%;--t:32s;--dl:-4s;--dx:4vw;--r0:188deg;--rs:-300deg"><img src="assets/img/sprites/cardamom.webp" width="30" height="17" alt="" decoding="async"></span><span class="spice spice--peppercorn" style="--x:88%;--t:27s;--dl:-21s;--dx:-3vw;--r0:235deg;--rs:300deg"><img src="assets/img/sprites/peppercorn.webp" width="15" height="15" alt="" decoding="async"></span><span class="spice spice--star-anise" style="--x:63%;--t:34s;--dl:-26s;--dx:2vw;--r0:282deg;--rs:-300deg"><img src="assets/img/sprites/star-anise.webp" width="34" height="34" alt="" decoding="async"></span></div><div class="spice-layer spice-layer--mid" data-depth="0.6"><span class="spice spice--cardamom" style="--x:14%;--t:19s;--dl:-6s;--dx:5vw;--r0:0deg;--rs:-300deg"><img src="assets/img/sprites/cardamom.webp" width="58" height="33" alt="" decoding="async"></span><span class="spice spice--cinnamon" style="--x:44%;--t:23s;--dl:-14s;--dx:-4vw;--r0:47deg;--rs:220deg"><img src="assets/img/sprites/cinnamon.webp" width="150" height="28" alt="" decoding="async"></span><span class="spice spice--peppercorn" style="--x:30%;--t:17s;--dl:-2s;--dx:3vw;--r0:94deg;--rs:-300deg"><img src="assets/img/sprites/peppercorn.webp" width="26" height="26" alt="" decoding="async"></span><span class="spice spice--clove" style="--x:79%;--t:20s;--dl:-11s;--dx:-5vw;--r0:141deg;--rs:300deg"><img src="assets/img/sprites/clove.webp" width="46" height="92" alt="" decoding="async"></span><span class="spice spice--cardamom" style="--x:92%;--t:18s;--dl:-16s;--dx:-3vw;--r0:188deg;--rs:-300deg"><img src="assets/img/sprites/cardamom.webp" width="52" height="30" alt="" decoding="async"></span><span class="spice spice--star-anise" style="--x:4%;--t:24s;--dl:-20s;--dx:4vw;--r0:235deg;--rs:300deg"><img src="assets/img/sprites/star-anise.webp" width="64" height="64" alt="" decoding="async"></span><span class="spice spice--peppercorn" style="--x:66%;--t:16s;--dl:-8s;--dx:2vw;--r0:282deg;--rs:-300deg"><img src="assets/img/sprites/peppercorn.webp" width="24" height="24" alt="" decoding="async"></span></div><div class="spice-layer spice-layer--front" data-depth="1.2"><span class="spice spice--cardamom" style="--x:84%;--t:13s;--dl:-3s;--dx:-6vw;--r0:0deg;--rs:-300deg"><img src="assets/img/sprites/cardamom.webp" width="120" height="69" alt="" decoding="async"></span><span class="spice spice--peppercorn" style="--x:20%;--t:11s;--dl:-7s;--dx:4vw;--r0:47deg;--rs:300deg"><img src="assets/img/sprites/peppercorn.webp" width="54" height="54" alt="" decoding="async"></span><span class="spice spice--cinnamon" style="--x:60%;--t:16s;--dl:-11s;--dx:5vw;--r0:94deg;--rs:-220deg"><img src="assets/img/sprites/cinnamon.webp" width="280" height="53" alt="" decoding="async"></span></div></div>
+  <div class="hero__amb hero__amb--front" aria-hidden="true" data-depth="1.6"><span class="amb" style="--x:104%;--t:15s;--dl:-3s;--dx:-8vw;--spin:70deg"><img src="assets/img/spices/cinnamon-3.webp" width="380" height="98" alt="" decoding="async"></span><span class="amb" style="--x:-6%;--t:17s;--dl:-10s;--dx:6vw;--spin:120deg"><img src="assets/img/spices/cardamom-1.webp" width="200" height="95" alt="" decoding="async"></span></div>
   <div class="wrap hero__inner">
     <span class="hero__kicker"><i></i>Spice sourcing · Market intelligence · Global supply</span>
     <h1><span class="ln"><span style="--i:0">From Origin</span></span><span class="ln"><span style="--i:1">to <em>Opportunity.</em></span></span></h1>
-    <div class="hero__row">
-      <div class="hero__copy">
-        <p class="hero__tag">Premium spices. Intelligent sourcing. Reliable global supply.</p>
-        <p>Merchantora connects trusted origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.</p>
-        <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Products <span class="arr" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="contact.html">Talk to Our Team</a></div>
-      </div>
-      <ol class="hero__chapters" aria-label="Story chapters"><li><a href="#sourcing"><b>01</b>Origin</a></li><li><a href="#quality"><b>02</b>Quality</a></li><li><a href="#journey"><b>03</b>Journey</a></li><li><a href="#markets"><b>04</b>Global reach</a></li></ol>
+    <div class="hero__copy">
+      <p class="hero__tag">Premium spices. Intelligent sourcing. Reliable global supply.</p>
+      <p>Merchantora connects trusted origins with food businesses worldwide through data-driven sourcing, rigorous quality standards and dependable supply.</p>
+      <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Products <span class="arr" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="contact.html">Talk to Our Team</a></div>
     </div>
   </div>
-  <span class="hero__scroll" aria-hidden="true"></span>
+  <nav class="hero__story" aria-label="The journey of a spice"><div class="wrap"><span>Follow the journey</span><ol><li><a href="#stage-1"><b>01</b>Origin</a></li><li><a href="#stage-2"><b>02</b>Sourcing</a></li><li><a href="#stage-3"><b>03</b>Quality</a></li><li><a href="#stage-4"><b>04</b>Processing</a></li><li><a href="#stage-5"><b>05</b>Packaging</a></li><li><a href="#stage-6"><b>06</b>Shipment</a></li><li><a href="#stage-7"><b>07</b>Global reach</a></li><li><a href="#stage-8"><b>08</b>Client connection</a></li></ol></div></nav>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Black Pepper</span><span>Cardamom</span><span>Cassia</span><span>Star Anise</span><span>Nutmeg & Mace</span><span>Cloves</span><span>Dry Ginger</span><span>Red Chilli</span><span>Cumin</span><span>Coriander</span><span>Black Pepper</span><span>Cardamom</span><span>Cassia</span><span>Star Anise</span><span>Nutmeg & Mace</span><span>Cloves</span><span>Dry Ginger</span><span>Red Chilli</span><span>Cumin</span><span>Coriander</span></div></div>
 
+<!-- What Merchantora is -->
 <section class="section bg-ivory grain" id="intro">
   <div class="wrap intro__grid">
     <h2 class="intro__title" data-split>Closer to the source. <em class="accent">Closer to what matters.</em></h2>
     <div class="intro__text rv">
-      <p class="lead">Merchantora sits between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers to bring clarity and consistency to every shipment.</p>
+      <p class="lead">Merchantora sits between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers to bring clarity and consistency to every shipment. Based in Kochi, Kerala.</p>
       <div class="journey-words"><span>ORIGIN</span><span>QUALITY</span><span>INTELLIGENCE</span><span>GLOBAL SUPPLY</span></div>
     </div>
-    <div class="media intro__media-a rv-img"><span data-parallax=".12" style="display:block;height:112%;margin-top:-6%"><img src="assets/img/pepper-hand-1024.webp" srcset="assets/img/pepper-hand-640.webp 640w, assets/img/pepper-hand-1024.webp 1024w, assets/img/pepper-hand-1672.webp 1672w" sizes="(max-width:900px) 100vw, 56vw" width="1672" height="941" alt="Hands picking ripening pepper berries from the vine" loading="lazy" decoding="async"></span></div>
-    <div class="media intro__media-b rv-img"><img src="assets/img/ginger-still-1024.webp" srcset="assets/img/ginger-still-640.webp 640w, assets/img/ginger-still-1024.webp 1024w, assets/img/ginger-still-1536.webp 1536w" sizes="(max-width:900px) 70vw, 30vw" width="1536" height="1024" alt="Dry ginger and whole spices on a stone slab" loading="lazy" decoding="async" style="object-position:30% 50%"></div>
+    <div class="media intro__media-a rv-img"><span data-parallax=".12" style="display:block;height:112%;margin-top:-6%"><img src="assets/img/basket-spread-1024.webp" srcset="assets/img/basket-spread-640.webp 640w, assets/img/basket-spread-1024.webp 1024w, assets/img/basket-spread-1536.webp 1536w" sizes="(max-width:900px) 100vw, 56vw" width="1536" height="1024" alt="Cassia, star anise, nutmeg, cloves, cardamom and coriander in a woven basket among green leaves" loading="lazy" decoding="async"></span></div>
+    <div class="media intro__media-b rv-img"><img src="assets/img/bowl-closeup-1040.webp" srcset="assets/img/bowl-closeup-640.webp 640w, assets/img/bowl-closeup-1040.webp 1040w" sizes="(max-width:900px) 70vw, 30vw" width="1040" height="756" alt="Close-up of cardamom pods, cinnamon quills and peppercorns in a wooden bowl" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
-<!-- Scene B: spice constellation (scroll-linked rotation and depth) -->
+<!-- Products: real cutouts drift into place, then the range -->
 <section class="constellation bg-cream" id="products" aria-labelledby="products-h">
   <div class="constellation__stage" data-constellation>
-    <img class="cobj cobj--cinnamon" src="assets/img/sprites/cinnamon.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:6%;--y:18%;--w:300px;--rot:-18deg;--depth:1.1;--i:0" data-depth="1.1"><img class="cobj cobj--cardamom" src="assets/img/sprites/cardamom.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:78%;--y:12%;--w:150px;--rot:24deg;--depth:0.8;--i:1" data-depth="0.8"><img class="cobj cobj--peppercorn" src="assets/img/sprites/peppercorn.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:88%;--y:64%;--w:70px;--rot:0deg;--depth:1.3;--i:2" data-depth="1.3"><img class="cobj cobj--clove" src="assets/img/sprites/clove.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:12%;--y:70%;--w:70px;--rot:-30deg;--depth:0.9;--i:3" data-depth="0.9"><img class="cobj cobj--star-anise" src="assets/img/sprites/star-anise.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:70%;--y:74%;--w:130px;--rot:12deg;--depth:0.7;--i:4" data-depth="0.7"><img class="cobj cobj--peppercorn" src="assets/img/sprites/peppercorn.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:24%;--y:40%;--w:44px;--rot:0deg;--depth:0.5;--i:5" data-depth="0.5"><img class="cobj cobj--cardamom" src="assets/img/sprites/cardamom.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:60%;--y:30%;--w:96px;--rot:-40deg;--depth:0.45;--i:6" data-depth="0.45"><img class="cobj cobj--peppercorn" src="assets/img/sprites/peppercorn.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:46%;--y:82%;--w:54px;--rot:0deg;--depth:1;--i:7" data-depth="1"><img class="cobj cobj--clove" src="assets/img/sprites/clove.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:92%;--y:34%;--w:54px;--rot:40deg;--depth:0.6;--i:8" data-depth="0.6"><img class="cobj cobj--cinnamon" src="assets/img/sprites/cinnamon.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:54%;--y:6%;--w:190px;--rot:8deg;--depth:0.35;--i:9" data-depth="0.35">
+    <img class="cobj" src="assets/img/spices/cinnamon-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:6%;--y:18%;--w:300px;--rot:-18deg;--depth:1.1;--i:0" data-depth="1.1"><img class="cobj" src="assets/img/spices/cardamom-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:78%;--y:12%;--w:150px;--rot:24deg;--depth:0.8;--i:1" data-depth="0.8"><img class="cobj" src="assets/img/spices/peppercorn-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:88%;--y:64%;--w:70px;--rot:0deg;--depth:1.3;--i:2" data-depth="1.3"><img class="cobj" src="assets/img/spices/clove-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:12%;--y:70%;--w:110px;--rot:-30deg;--depth:0.9;--i:3" data-depth="0.9"><img class="cobj" src="assets/img/spices/star-anise-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:70%;--y:74%;--w:130px;--rot:12deg;--depth:0.7;--i:4" data-depth="0.7"><img class="cobj" src="assets/img/spices/peppercorn-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:24%;--y:40%;--w:44px;--rot:0deg;--depth:0.5;--i:5" data-depth="0.5"><img class="cobj" src="assets/img/spices/cardamom-4.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:60%;--y:30%;--w:96px;--rot:-40deg;--depth:0.45;--i:6" data-depth="0.45"><img class="cobj" src="assets/img/spices/nutmeg-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:46%;--y:82%;--w:74px;--rot:0deg;--depth:1;--i:7" data-depth="1"><img class="cobj" src="assets/img/spices/chilli-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:90%;--y:36%;--w:150px;--rot:40deg;--depth:0.6;--i:8" data-depth="0.6"><img class="cobj" src="assets/img/spices/cinnamon-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--x:54%;--y:6%;--w:190px;--rot:8deg;--depth:0.35;--i:9" data-depth="0.35">
     <div class="constellation__copy">
       <span class="eyebrow">Our products</span>
       <h2 id="products-h" data-split>Ingredients <em class="accent">with an origin.</em></h2>
       <p class="lead rv" style="margin:24px auto 0;text-align:center">Carefully sourced spices selected for quality, consistency and commercial requirements.</p>
     </div>
   </div>
-  <!-- Scene D: product collection -->
   <div class="wrap collection">
     <div class="filters" role="group" aria-label="Filter products">
   <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>10</sup></button>
   <button class="chip" type="button" data-filter="berries-fruits" aria-pressed="false">Berries & fruits <sup>3</sup></button><button class="chip" type="button" data-filter="seeds-pods" aria-pressed="false">Seeds & pods <sup>4</sup></button><button class="chip" type="button" data-filter="bark-rhizome" aria-pressed="false">Bark & rhizome <sup>2</sup></button><button class="chip" type="button" data-filter="buds" aria-pressed="false">Flower buds <sup>1</sup></button></div>
     <div class="pgrid pgrid--5" data-filter-grid><a class="pcard pcard--3d rv" style="--d:0s" href="products/black-pepper.html" data-category="berries-fruits" data-regions="Kerala|India" data-search="black pepper bold flavour. global demand. kerala, india piper nigrum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-black-pepper">
-    <img src="assets/img/pepper-bowl-848.webp" srcset="assets/img/pepper-bowl-424.webp 424w, assets/img/pepper-bowl-848.webp 848w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="424" height="224" alt="Black Pepper, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-black-pepper-800.webp" srcset="assets/img/p-black-pepper-480.webp 480w, assets/img/p-black-pepper-800.webp 800w, assets/img/p-black-pepper-1200.webp 1200w, assets/img/p-black-pepper-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Black Pepper, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Kerala, India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Black Pepper</h3><p>Bold flavour. Global demand.</p></div><span class="pcard__num">01</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.07s" href="products/cardamom.html" data-category="seeds-pods" data-regions="Kerala|India" data-search="cardamom aromatic and versatile. kerala, india elettaria cardamomum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-cardamom">
-    <img src="assets/img/cardamom-848.webp" srcset="assets/img/cardamom-424.webp 424w, assets/img/cardamom-848.webp 848w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="424" height="224" alt="Cardamom, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-cardamom-800.webp" srcset="assets/img/p-cardamom-480.webp 480w, assets/img/p-cardamom-800.webp 800w, assets/img/p-cardamom-1200.webp 1200w, assets/img/p-cardamom-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Cardamom, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Kerala, India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Cardamom</h3><p>Aromatic and versatile.</p></div><span class="pcard__num">02</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.14s" href="products/cassia.html" data-category="bark-rhizome" data-regions="Indonesia|Vietnam" data-search="cassia rich aroma and value. indonesia, vietnam cinnamomum cassia" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-cassia">
-    <img src="assets/img/cassia-848.webp" srcset="assets/img/cassia-424.webp 424w, assets/img/cassia-848.webp 848w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="424" height="224" alt="Cassia, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-cassia-800.webp" srcset="assets/img/p-cassia-480.webp 480w, assets/img/p-cassia-800.webp 800w, assets/img/p-cassia-1200.webp 1200w, assets/img/p-cassia-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Cassia, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Indonesia, Vietnam</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Cassia</h3><p>Rich aroma and value.</p></div><span class="pcard__num">03</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.21000000000000002s" href="products/star-anise.html" data-category="berries-fruits" data-regions="Vietnam" data-search="star anise distinctive flavour profile. vietnam illicium verum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-star-anise">
-    <img src="assets/img/star-anise-848.webp" srcset="assets/img/star-anise-424.webp 424w, assets/img/star-anise-848.webp 848w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="424" height="224" alt="Star Anise, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-star-anise-800.webp" srcset="assets/img/p-star-anise-480.webp 480w, assets/img/p-star-anise-800.webp 800w, assets/img/p-star-anise-1200.webp 1200w, assets/img/p-star-anise-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Star Anise, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Vietnam</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Star Anise</h3><p>Distinctive flavour profile.</p></div><span class="pcard__num">04</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.28s" href="products/nutmeg-mace.html" data-category="seeds-pods" data-regions="Indonesia|Kerala" data-search="nutmeg &amp; mace premium quality. indonesia, kerala myristica fragrans" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-nutmeg-mace">
-    <img src="assets/img/nutmeg-mace-848.webp" srcset="assets/img/nutmeg-mace-424.webp 424w, assets/img/nutmeg-mace-848.webp 848w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="424" height="224" alt="Nutmeg &amp; Mace, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-nutmeg-mace-800.webp" srcset="assets/img/p-nutmeg-mace-480.webp 480w, assets/img/p-nutmeg-mace-800.webp 800w, assets/img/p-nutmeg-mace-1200.webp 1200w, assets/img/p-nutmeg-mace-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Nutmeg &amp; Mace, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Indonesia, Kerala</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Nutmeg & Mace</h3><p>Premium quality.</p></div><span class="pcard__num">05</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0s" href="products/cloves.html" data-category="buds" data-regions="Indonesia|Sri Lanka" data-search="cloves intense, sweet and warming. indonesia, sri lanka syzygium aromaticum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-cloves">
-    <img src="assets/img/cloves-600.webp" srcset="assets/img/cloves-600.webp 600w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="600" height="600" alt="Cloves, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-cloves-800.webp" srcset="assets/img/p-cloves-480.webp 480w, assets/img/p-cloves-800.webp 800w, assets/img/p-cloves-1200.webp 1200w, assets/img/p-cloves-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Cloves, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Indonesia, Sri Lanka</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Cloves</h3><p>Intense, sweet and warming.</p></div><span class="pcard__num">06</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.07s" href="products/dry-ginger.html" data-category="bark-rhizome" data-regions="Kerala|India" data-search="dry ginger sharp, earthy and clean. kerala, india zingiber officinale" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-dry-ginger">
-    <img src="assets/img/dry-ginger-600.webp" srcset="assets/img/dry-ginger-600.webp 600w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="600" height="600" alt="Dry Ginger, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-dry-ginger-800.webp" srcset="assets/img/p-dry-ginger-480.webp 480w, assets/img/p-dry-ginger-800.webp 800w, assets/img/p-dry-ginger-1200.webp 1200w, assets/img/p-dry-ginger-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Dry Ginger, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">Kerala, India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Dry Ginger</h3><p>Sharp, earthy and clean.</p></div><span class="pcard__num">07</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.14s" href="products/red-chilli.html" data-category="berries-fruits" data-regions="India" data-search="red chilli colour and heat by grade. india capsicum annuum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-red-chilli">
-    <img src="assets/img/red-chilli-507.webp" srcset="assets/img/red-chilli-507.webp 507w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="507" height="497" alt="Red Chilli, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-red-chilli-800.webp" srcset="assets/img/p-red-chilli-480.webp 480w, assets/img/p-red-chilli-800.webp 800w, assets/img/p-red-chilli-1200.webp 1200w, assets/img/p-red-chilli-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Red Chilli, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Red Chilli</h3><p>Colour and heat by grade.</p></div><span class="pcard__num">08</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.21000000000000002s" href="products/cumin.html" data-category="seeds-pods" data-regions="India" data-search="cumin earthy, nutty seed. india cuminum cyminum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-cumin">
-    <img src="assets/img/cumin-900.webp" srcset="assets/img/cumin-480.webp 480w, assets/img/cumin-900.webp 900w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="900" height="900" alt="Cumin, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-cumin-800.webp" srcset="assets/img/p-cumin-480.webp 480w, assets/img/p-cumin-800.webp 800w, assets/img/p-cumin-1200.webp 1200w, assets/img/p-cumin-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Cumin, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
   <div class="pcard__body"><div><h3>Cumin</h3><p>Earthy, nutty seed.</p></div><span class="pcard__num">09</span></div>
 </a><a class="pcard pcard--3d rv" style="--d:0.28s" href="products/coriander.html" data-category="seeds-pods" data-regions="India" data-search="coriander citrusy, mild and versatile. india coriandrum sativum" data-tilt>
   <div class="pcard__media" data-cursor="View" style="view-transition-name:p-coriander">
-    <img src="assets/img/coriander-600.webp" srcset="assets/img/coriander-600.webp 600w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="600" height="600" alt="Coriander, whole spice" loading="lazy" decoding="async">
+    <img src="assets/img/p-coriander-800.webp" srcset="assets/img/p-coriander-480.webp 480w, assets/img/p-coriander-800.webp 800w, assets/img/p-coriander-1200.webp 1200w, assets/img/p-coriander-1536.webp 1536w" sizes="(max-width:680px) 50vw, (max-width:980px) 33vw, 22vw" width="1536" height="1024" alt="Coriander, whole spice" loading="lazy" decoding="async">
     <span class="pcard__origin">India</span>
     <span class="pcard__go" aria-hidden="true">→</span>
   </div>
@@ -174,105 +174,25 @@
   </div>
 </section>
 
-<!-- Scene A: cardamom basket -->
-<section class="section bg-forest on-dark basket-scene" aria-labelledby="basket-h">
-  <div class="wrap basket-scene__grid">
-    <div>
+
+<section class="cfeat on-dark" aria-labelledby="cf-h" data-cfeat>
+  <div class="cfeat__photo"><span class="cfeat__img"><img src="assets/img/cardamom-macro-1024.webp" srcset="assets/img/cardamom-macro-640.webp 640w, assets/img/cardamom-macro-1024.webp 1024w" sizes="(max-width:900px) 100vw, 64vw" width="1024" height="1024" alt="Macro photograph of whole green cardamom pods on weathered wood" loading="lazy" decoding="async"></span></div>
+  <div class="wrap cfeat__grid">
+    <div class="cfeat__copy">
       <span class="eyebrow">Cardamom · Kerala, India</span>
-      <h2 id="basket-h" data-split>Selected <em class="accent">pod by pod.</em></h2>
-      <p class="lead rv" style="margin-top:24px">Green cardamom selected around pod quality, colour, aroma, size and seasonality.</p>
-      <div class="rv" style="--d:.15s;margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-        <a class="btn btn--gold" href="products/cardamom.html">Discover Cardamom <span class="arr" aria-hidden="true">→</span></a>
-        <button class="btn btn--ghost btn--sm" type="button" data-basket-replay>Pour again ↻</button>
-      </div>
-    </div>
-    <div class="basket" data-basket data-sprites="assets/img/sprites/cardamom.webp|assets/img/sprites/basket-back.webp|assets/img/sprites/basket-front.webp" role="img" aria-label="Animated illustration: green cardamom pods falling into a woven basket">
-      <canvas></canvas>
+      <h2 id="cf-h" data-split>Selected <em class="accent">pod by pod.</em></h2>
+      <p class="lead rv" style="margin-top:22px">Green cardamom selected around pod quality, colour, aroma, size and seasonality.</p>
+      <dl class="cfeat__facts rv"><div><dt>Botanical</dt><dd><i>Elettaria cardamomum</i></dd></div><div><dt>Part</dt><dd>Dried green seed pods</dd></div><div><dt>Graded on</dt><dd>Pod colour, size and aroma</dd></div></dl>
+      <div class="rv" style="margin-top:30px"><a class="btn btn--gold" href="products/cardamom.html">Discover Cardamom <span class="arr" aria-hidden="true">→</span></a></div>
     </div>
   </div>
+  <div class="floats" aria-hidden="true" data-floats><img class="float" src="assets/img/spices/cardamom-1.webp" width="150" height="71" alt="" loading="lazy" decoding="async" style="--x:50%;--y:16%;--r:-20deg;--blur:0px" data-depth="1.4"><img class="float" src="assets/img/spices/cardamom-5.webp" width="92" height="48" alt="" loading="lazy" decoding="async" style="--x:62%;--y:74%;--r:35deg;--blur:0px" data-depth="0.8"><img class="float" src="assets/img/spices/cardamom-3.webp" width="280" height="149" alt="" loading="lazy" decoding="async" style="--x:44%;--y:92%;--r:-8deg;--blur:6px" data-depth="2.2"><img class="float" src="assets/img/spices/cardamom-6.webp" width="74" height="38" alt="" loading="lazy" decoding="async" style="--x:94%;--y:26%;--r:60deg;--blur:1px" data-depth="0.6"></div>
 </section>
 
-<!-- Product journey -->
-<section class="journey" id="journey" aria-labelledby="journey-h">
-  <div class="wrap journey__intro">
-    <div class="head">
-      <div><span class="eyebrow">The product journey</span><h2 id="journey-h" data-split>From the vine <em class="accent">to your door.</em></h2></div>
-      <div class="rv"><p class="lead">Follow a spice through the supply chain, from origin to the client’s facility. Stages marked <span class="tag tag--role" style="margin:0 4px">Merchantora</span> are part of how Merchantora works; stages marked <span class="tag tag--illus" style="margin:0 4px">Illustrative</span> show the wider supply chain carried out with partners.</p></div>
-    </div>
-  </div>
-  <div class="journey__pin">
-    <div class="journey__sticky">
-      <div class="wrap">
-        <div class="journey__rail" role="tablist" aria-label="Journey stages"><button class="journey__dot" type="button" aria-current="false"><b>1</b>Spice sourcing</button><button class="journey__dot" type="button" aria-current="false"><b>2</b>Selection</button><button class="journey__dot" type="button" aria-current="false"><b>3</b>Quality inspection</button><button class="journey__dot" type="button" aria-current="false"><b>4</b>Cleaning</button><button class="journey__dot" type="button" aria-current="false"><b>5</b>Packaging</button><button class="journey__dot" type="button" aria-current="false"><b>6</b>Storage</button><button class="journey__dot" type="button" aria-current="false"><b>7</b>Export</button><button class="journey__dot" type="button" aria-current="false"><b>8</b>Delivery</button></div>
-        <div class="journey__progress" aria-hidden="true"><i></i><span class="seed"></span></div>
-        <div class="journey__track">
-          <article class="stage">
-            <div class="stage__media"><img src="assets/img/pepper-plantation-1024.webp" srcset="assets/img/pepper-plantation-640.webp 640w, assets/img/pepper-plantation-1024.webp 1024w, assets/img/pepper-plantation-1536.webp 1536w" sizes="(max-width:800px) 100vw, 45vw" width="1536" height="1024" alt="A grower harvesting black pepper on a hillside plantation" loading="lazy" decoding="async"></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">01</span><h3>Spice sourcing & origin</h3><p>Sourcing begins by understanding where the product comes from, how it is produced, what is available and which supplier relationships can support the requirement.</p>
-              <span class="tag tag--role">Merchantora</span>
-              </div>
-          </article><article class="stage">
-            <div class="stage__media"><img src="assets/img/harvest-vine-900.webp" srcset="assets/img/harvest-vine-480.webp 480w, assets/img/harvest-vine-900.webp 900w" sizes="(max-width:800px) 100vw, 45vw" width="914" height="882" alt="A farmer picking ripe pepper berries from the vine into a basket" loading="lazy" decoding="async"></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">02</span><h3>Selection & procurement</h3><p>Identify suitable origins and supplier options, review samples and quality information, then confirm commercial terms and supply.</p>
-              <span class="tag tag--role">Merchantora</span>
-              </div>
-          </article><article class="stage">
-            <div class="stage__media"><img src="assets/img/cumin-900.webp" srcset="assets/img/cumin-480.webp 480w, assets/img/cumin-900.webp 900w" sizes="(max-width:800px) 100vw, 45vw" width="900" height="900" alt="Cumin seeds in a bowl with a sampling scoop" loading="lazy" decoding="async"><div class="panel-spec"><span class="label">Checked against specification</span><ul><li>Sampling</li><li>Moisture</li><li>Purity</li><li>Grade</li></ul></div></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">03</span><h3>Quality inspection</h3><p>Sampling and visual inspection of each lot, with moisture, purity and laboratory testing against the agreed specification.</p>
-              <span class="tag tag--role">Merchantora</span>
-              </div>
-          </article><article class="stage">
-            <div class="stage__media"><img src="assets/img/coriander-600.webp" srcset="assets/img/coriander-600.webp 600w" sizes="(max-width:800px) 100vw, 45vw" width="600" height="600" alt="Clean coriander seeds in a wooden bowl" loading="lazy" decoding="async"></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">04</span><h3>Cleaning & processing</h3><p>Merchantora works across growers, processors and exporters. Cleaning and processing take place with processing partners at origin, aligned to the buyer’s specification.</p>
-              <span class="tag tag--illus">Illustrative · with partners</span>
-              </div>
-          </article><article class="stage">
-            <div class="stage__media"><div class="packs" aria-hidden="true"><div class="pack"><b>BLACK PEPPER</b><span class="mark">M</span><small>PREMIUM GRADE</small></div><div class="pack"><b>CARDAMOM</b><span class="mark">M</span><small>PREMIUM GRADE</small></div><div class="pack"><b>CASSIA</b><span class="mark">M</span><small>PREMIUM GRADE</small></div></div></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">05</span><h3>Packaging</h3><p>Packing formats are agreed before supply. For private-label buyers, packaging is coordinated around the brand, from specification to finished pack.</p>
-              <span class="tag tag--role">Merchantora</span>
-              <a class="link" style="margin-top:18px;width:fit-content" href="private-label.html">See the packing sequence →</a></div>
-          </article><article class="stage">
-            <div class="stage__media"><img src="assets/img/red-chilli-507.webp" srcset="assets/img/red-chilli-507.webp 507w" sizes="(max-width:800px) 100vw, 45vw" width="507" height="497" alt="Dried red chillies packed in a jute sack" loading="lazy" decoding="async"></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">06</span><h3>Storage & shipment prep</h3><p>Packed lots are held and prepared for dispatch, with lot records following each consignment through the supply process.</p>
-              <span class="tag tag--illus">Illustrative · with partners</span>
-              </div>
-          </article><article class="stage">
-            <div class="stage__media"><img src="assets/img/port-900.webp" srcset="assets/img/port-480.webp 480w, assets/img/port-900.webp 900w, assets/img/port-1400.webp 1400w" sizes="(max-width:800px) 100vw, 45vw" width="1400" height="1960" alt="A container ship loading at port at dusk" loading="lazy" decoding="async" style="object-position:50% 62%"></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">07</span><h3>Export & logistics</h3><p>Shipment and export documentation are coordinated for the order: commercial, quality and shipping documents together.</p>
-              <span class="tag tag--role">Merchantora</span>
-              <a class="link" style="margin-top:18px;width:fit-content" href="export.html">Follow a shipment →</a></div>
-          </article><article class="stage">
-            <div class="stage__media"><div class="route"><svg viewBox="0 0 500 400" aria-hidden="true"><g fill="none" stroke="rgba(245,239,227,.25)"><circle cx="250" cy="200" r="150"/><circle cx="250" cy="200" r="95"/></g><path class="dash" d="M120 290 C 180 140, 320 120, 390 150" fill="none" stroke="#e3a72f" stroke-width="2.5"/><circle cx="120" cy="290" r="9" fill="#e3a72f"/><circle cx="390" cy="150" r="12" fill="#f5efe3"/><circle cx="390" cy="150" r="24" fill="none" stroke="#f5efe3" stroke-opacity=".4"/><text x="104" y="324" fill="#f5efe3" font-family="Hanken Grotesk" font-size="15">Origin</text><text x="356" y="124" fill="#f5efe3" font-family="Hanken Grotesk" font-size="15">Your facility</text></svg></div></div>
-            <div class="stage__body"><span class="stage__n" aria-hidden="true">08</span><h3>Delivery to the client</h3><p>Shipment and documentation are coordinated through delivery, so buyers have clearer visibility from specification to arrival.</p>
-              <span class="tag tag--role">Merchantora</span>
-              </div>
-          </article>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="wrap journey__outro"><p class="note">Stage photography is representative of the spices and origins Merchantora works with.</p></div>
-</section>
-
-<section class="split bg-ivory" id="sourcing" aria-labelledby="sourcing-h">
-  <div class="split__media">
-    <span data-parallax=".1" style="position:absolute;inset:0"><img src="assets/img/cardamom-hills-1024.webp" srcset="assets/img/cardamom-hills-640.webp 640w, assets/img/cardamom-hills-1024.webp 1024w, assets/img/cardamom-hills-1536.webp 1536w" sizes="(max-width:900px) 100vw, 50vw" width="1536" height="1024" alt="Green cardamom pods on a stone ledge above misty Kerala hills" loading="lazy" decoding="async"></span>
-    <div class="pin" style="--px:58%;--py:30%"><span>Kerala<br>India</span></div>
-  </div>
-  <div class="split__body">
-    <span class="eyebrow">Sourcing</span>
-    <h2 id="sourcing-h" data-split>Sourced where <em class="accent">quality begins.</em></h2>
-    <p class="lead rv" style="margin-top:22px">Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and market conditions.</p>
-    <div class="origins rv"><span>Kerala, India</span><span>Vietnam</span><span>Indonesia</span><span>Sri Lanka</span></div>
-    <p class="note rv">Origins are indicative and confirmed per order.</p>
-    <div class="rv" style="margin-top:30px"><a class="btn" href="sourcing.html">Our Sourcing Approach <span class="arr" aria-hidden="true">→</span></a></div>
-  </div>
-</section>
-
-<!-- Scene C: golden spice dust reveal -->
+<!-- Quality reveal: golden spice dust disperses with scroll -->
 <section class="dust-scene" aria-labelledby="quality-reveal-h" data-dust>
   <div class="dust-scene__sticky">
-    <div class="dust-scene__img"><img src="assets/img/spice-still-1024.webp" srcset="assets/img/spice-still-640.webp 640w, assets/img/spice-still-1024.webp 1024w, assets/img/spice-still-1536.webp 1536w" sizes="100vw" width="1536" height="1024" alt="Dried red chillies, cinnamon quills and black pepper on a dark table" loading="lazy" decoding="async"></div>
+    <div class="dust-scene__img"><img src="assets/img/assortment-1024.webp" srcset="assets/img/assortment-640.webp 640w, assets/img/assortment-1024.webp 1024w, assets/img/assortment-1600.webp 1600w, assets/img/assortment-2121.webp 2121w" sizes="100vw" width="2121" height="1414" alt="Star anise, cloves, cassia bark, black pepper and other whole spices sorted side by side" loading="lazy" decoding="async"></div>
     <canvas aria-hidden="true"></canvas>
     <div class="wrap dust-scene__copy">
       <span class="eyebrow">Quality</span>
@@ -281,19 +201,111 @@
   </div>
 </section>
 
-<section class="section bg-ivory grain" id="quality" aria-labelledby="quality-h">
-  <div class="wrap two">
-    <div class="sticky-col">
-      <span class="eyebrow">Quality control</span>
-      <h2 id="quality-h" data-split>A process built around <em class="accent">the specification.</em></h2>
-      <p class="lead rv" style="margin-top:22px">Quality starts before a shipment exists. We align the requirement with origin supply and use checks at multiple stages.</p>
-      <div class="chips rv"><span>Specifications</span><span>Sampling</span><span>Moisture</span><span>Purity</span><span>Grade</span><span>Lab testing</span><span>Traceability</span></div>
-    </div>
-    <div class="qtabs rv">
-      <div class="qtab"><button type="button" aria-expanded="true" aria-controls="q0" id="qb0"><span>01</span><span>SOURCE</span><i aria-hidden="true"></i></button><div class="qtab__panel" id="q0" role="region" aria-labelledby="qb0"><div><p>Agree specifications and grade with the supplier.</p></div></div></div><div class="qtab"><button type="button" aria-expanded="false" aria-controls="q1" id="qb1"><span>02</span><span>INSPECT</span><i aria-hidden="true"></i></button><div class="qtab__panel" id="q1" role="region" aria-labelledby="qb1"><div><p>Sampling and visual inspection of each lot.</p></div></div></div><div class="qtab"><button type="button" aria-expanded="false" aria-controls="q2" id="qb2"><span>03</span><span>TEST</span><i aria-hidden="true"></i></button><div class="qtab__panel" id="q2" role="region" aria-labelledby="qb2"><div><p>Moisture, purity and laboratory testing against spec.</p></div></div></div><div class="qtab"><button type="button" aria-expanded="false" aria-controls="q3" id="qb3"><span>04</span><span>VERIFY</span><i aria-hidden="true"></i></button><div class="qtab__panel" id="q3" role="region" aria-labelledby="qb3"><div><p>Third-party inspection, documentation and traceability.</p></div></div></div><div class="qtab"><button type="button" aria-expanded="false" aria-controls="q4" id="qb4"><span>05</span><span>SHIP</span><i aria-hidden="true"></i></button><div class="qtab__panel" id="q4" role="region" aria-labelledby="qb4"><div><p>Packing and dispatch coordinated end to end.</p></div></div></div>
-      <div style="margin-top:28px"><a class="link" href="quality.html">How quality is managed →</a></div>
+<!-- The journey of a spice: sticky storytelling, origin to client -->
+<section class="ss on-dark" id="journey" aria-labelledby="journey-h">
+  <div class="wrap ss__intro">
+    <div class="head">
+      <div><span class="eyebrow">The journey of a spice</span><h2 id="journey-h" data-split>From the vine <em class="accent">to your door.</em></h2></div>
+      <div class="rv"><p class="lead">Follow a spice through the supply chain. Stages marked <span class="tag tag--role" style="margin:0 4px">Merchantora</span> are part of how Merchantora works; stages marked <span class="tag tag--illus" style="margin:0 4px">With partners</span> show the wider chain carried out with partners.</p></div>
     </div>
   </div>
+  <div class="wrap ss__body" data-story>
+    <div class="ss__steps">
+      <article class="ss__step" id="stage-1" data-step="0">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/origin-harvest-1024.webp" srcset="assets/img/origin-harvest-640.webp 640w, assets/img/origin-harvest-1024.webp 1024w" sizes="(max-width:1023px) 100vw, 58vw" width="1024" height="1024" alt="A grower harvesting cardamom on a hillside plantation in the Western Ghats" loading="lazy" decoding="async"><span class="sf-pin"><i></i>Kerala, India</span><figure class="sf-inset"><img src="assets/img/harvest-hands-579.webp" srcset="assets/img/harvest-hands-579.webp 579w" sizes="260px" width="579" height="386" alt="Hands holding freshly picked cardamom capsules" loading="lazy" decoding="async"></figure></figure>
+        <span class="ss__n" aria-hidden="true">01</span>
+        <span class="ss__k">Origin</span>
+        <h3>Where the spice begins</h3>
+        <p>Sourcing starts by understanding where the product comes from, how it is produced and what is available. Kerala, on India’s Malabar Coast, is a key origin for black pepper and cardamom.</p>
+        <span class="tag tag--role">Merchantora</span>
+        
+        
+      </article><article class="ss__step" id="stage-2" data-step="1">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/harvest-vine-900.webp" srcset="assets/img/harvest-vine-480.webp 480w, assets/img/harvest-vine-900.webp 900w" sizes="(max-width:1023px) 100vw, 58vw" width="914" height="882" alt="A farmer picking ripe pepper berries from the vine into a basket" loading="lazy" decoding="async" style="object-position:40% 50%"><ul class="sf-chips"><li>Supplier options</li><li>Samples</li><li>Commercial terms</li></ul></figure>
+        <span class="ss__n" aria-hidden="true">02</span>
+        <span class="ss__k">Sourcing</span>
+        <h3>Selection & procurement</h3>
+        <p>Identify suitable origins and supplier options, review samples and quality information, then confirm commercial terms and supply.</p>
+        <span class="tag tag--role">Merchantora</span>
+        
+        
+      </article><article class="ss__step" id="stage-3" data-step="2">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/inspection-1264.webp" srcset="assets/img/inspection-640.webp 640w, assets/img/inspection-1264.webp 1264w" sizes="(max-width:1023px) 100vw, 58vw" width="1264" height="848" alt="Gloved hands sorting black peppercorns on an inspection tray beside samples of cardamom and cloves" loading="lazy" decoding="async"><div class="sf-spec"><span class="label">Checked against specification</span><ul><li>Sampling</li><li>Moisture</li><li>Purity</li><li>Grade</li></ul></div></figure>
+        <span class="ss__n" aria-hidden="true">03</span>
+        <span class="ss__k">Quality</span>
+        <h3>Inspection against specification</h3>
+        <p>Sampling and visual inspection of each lot, with moisture, purity and laboratory testing against the agreed specification.</p>
+        <span class="tag tag--role">Merchantora</span>
+        
+        
+      </article><article class="ss__step" id="stage-4" data-step="3">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/processing-1024.webp" srcset="assets/img/processing-640.webp 640w, assets/img/processing-1024.webp 1024w, assets/img/processing-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="1024" alt="Black peppercorns being cleaned on a woven bamboo sieve, chaff drifting in the light" loading="lazy" decoding="async"></figure>
+        <span class="ss__n" aria-hidden="true">04</span>
+        <span class="ss__k">Processing</span>
+        <h3>Cleaning & preparation</h3>
+        <p>Merchantora works across growers, processors and exporters. Cleaning and processing take place with processing partners at origin, aligned to the buyer’s specification.</p>
+        <span class="tag tag--illus">With partners</span>
+        
+        
+      </article><article class="ss__step" id="stage-5" data-step="4">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/packing-pour-1024.webp" srcset="assets/img/packing-pour-640.webp 640w, assets/img/packing-pour-1024.webp 1024w, assets/img/packing-pour-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="1024" alt="Black peppercorns poured from a steel scoop into a lined kraft bulk bag" loading="lazy" decoding="async"><figure class="sf-inset sf-inset--right"><img src="assets/img/packaging-retail-1024.webp" srcset="assets/img/packaging-retail-640.webp 640w, assets/img/packaging-retail-1024.webp 1024w, assets/img/packaging-retail-1536.webp 1536w" sizes="300px" width="1536" height="1024" alt="Unbranded kraft pouches and jars of whole spices" loading="lazy" decoding="async"></figure></figure>
+        <span class="ss__n" aria-hidden="true">05</span>
+        <span class="ss__k">Packaging</span>
+        <h3>Packed to the agreed format</h3>
+        <p>Packing formats are agreed before supply. For private-label buyers, packaging is coordinated around the brand, from specification to finished pack.</p>
+        <span class="tag tag--role">Merchantora</span>
+        <a class="link" href="private-label.html">See the packing sequence →</a>
+        
+      </article><article class="ss__step" id="stage-6" data-step="5">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/shipment-1024.webp" srcset="assets/img/shipment-640.webp 640w, assets/img/shipment-1024.webp 1024w, assets/img/shipment-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="864" alt="Palletised export cartons and jute spice sacks beside an open shipping container at dusk" loading="lazy" decoding="async"><figure class="sf-inset"><img src="assets/img/sealed-sacks-1024.webp" srcset="assets/img/sealed-sacks-640.webp 640w, assets/img/sealed-sacks-1024.webp 1024w, assets/img/sealed-sacks-1536.webp 1536w" sizes="260px" width="1536" height="1024" alt="Stitched jute sacks of spices on a pallet" loading="lazy" decoding="async"></figure></figure>
+        <span class="ss__n" aria-hidden="true">06</span>
+        <span class="ss__k">Shipment</span>
+        <h3>Export-ready and documented</h3>
+        <p>Packed lots are prepared for dispatch, and shipment and export documentation are coordinated for the order: commercial, quality and shipping documents together.</p>
+        <span class="tag tag--role">Merchantora</span>
+        <a class="link" href="export.html">Follow a shipment →</a>
+        
+      </article><article class="ss__step" id="stage-7" data-step="6">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><div class="sf-map"><div class="map rv" style="--d:.15s"><svg viewBox="0 0 1000 500" role="img" aria-label="Map connecting India with the Middle East, Europe, Asia and the Americas">
+<defs><pattern id="dti" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(245,239,227,.28)"/></pattern><clipPath id="lci"><polygon points="33,66 111,55 236,50 277,61 327,88 347,116 305,133 288,152 275,180 250,169 230,177 230,194 255,205 269,222 283,227 263,222 236,205 208,194 188,166 175,161 155,133 138,97 83,83 41,83"/><polygon points="283,227 333,222 361,250 402,266 388,311 338,347 319,375 305,402 291,383 300,333 305,300 275,263"/><polygon points="452,208 452,191 472,166 486,150 527,147 588,163 619,216 641,216 611,263 611,291 591,325 555,347 533,300 525,252 522,236 477,238"/><polygon points="472,150 500,144 527,127 538,138 555,144 577,150 600,150 597,172 622,216 644,205 661,188 658,177 686,180 702,200 713,227 722,211 755,188 772,216 777,244 794,222 800,200 833,188 838,166 861,152 888,125 944,88 1000,69 972,58 888,50 777,36 694,47 611,61 555,55 513,77 527,91 513,105 494,116 475,130"/><polygon points="816,311 838,300 877,283 894,280 905,302 925,325 916,352 888,355 861,338 819,344"/><polygon points="347,83 375,83 444,55 444,22 333,22 305,36"/></clipPath></defs>
+<rect width="1000" height="500" fill="url(#dti)" clip-path="url(#lci)"/>
+<g fill="none" stroke="#e3a72f" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
+<g font-family="Hanken Grotesk,sans-serif" font-size="17" fill="#f5efe3">
+<circle class="node" cx="711" cy="222" r="7" fill="#e3a72f"/><circle cx="711" cy="222" r="6" fill="#e3a72f"/><text x="722" y="248">India</text>
+<circle cx="639" cy="181" r="5" fill="#f5efe3"/><text x="560" y="168">Middle East</text><circle cx="528" cy="111" r="5" fill="#f5efe3"/><text x="540" y="104">Europe</text>
+<circle cx="792" cy="222" r="5" fill="#f5efe3"/><text x="804" y="228">Asia</text><circle cx="300" cy="230" r="5" fill="#f5efe3"/><text x="248" y="258">Americas</text></g></svg></div></div></figure>
+        <span class="ss__n" aria-hidden="true">07</span>
+        <span class="ss__k">Global reach</span>
+        <h3>From origin to global markets</h3>
+        <p>Merchantora connects origin supply with buyers in India, the Middle East and global markets, with sourcing and shipment coordination built around destination requirements.</p>
+        <span class="tag tag--role">Merchantora</span>
+        <a class="link" href="export.html">Markets & export →</a>
+        
+      </article><article class="ss__step" id="stage-8" data-step="7">
+        <figure class="ss__frame ss__frame--inline" aria-hidden="true"><img src="assets/img/spices-dark-1024.webp" srcset="assets/img/spices-dark-640.webp 640w, assets/img/spices-dark-1024.webp 1024w, assets/img/spices-dark-1600.webp 1600w, assets/img/spices-dark-1920.webp 1920w" sizes="(max-width:1023px) 100vw, 58vw" width="1920" height="1080" alt="Green cardamom, cloves, black pepper and cinnamon on a dark surface" loading="lazy" decoding="async"><div class="sf-route"><svg viewBox="0 0 500 200" aria-hidden="true"><path class="dash" d="M40 160 C 140 40, 330 30, 460 70" fill="none" stroke="#e3a72f" stroke-width="2.5"/><circle cx="40" cy="160" r="8" fill="#e3a72f"/><circle cx="460" cy="70" r="10" fill="#f5efe3"/><circle cx="460" cy="70" r="22" fill="none" stroke="#f5efe3" stroke-opacity=".45"/></svg><span class="a">Origin</span><span class="b">Your facility</span></div></figure>
+        <span class="ss__n" aria-hidden="true">08</span>
+        <span class="ss__k">Client connection</span>
+        <h3>Delivered to your requirement</h3>
+        <p>Shipment and documentation are coordinated through delivery, so buyers have clearer visibility from specification to arrival. Tell us the product, specification, quantity, destination and timing.</p>
+        <span class="tag tag--role">Merchantora</span>
+        
+        <div class="ss__cta"><a class="btn btn--gold" href="contact.html">Start an enquiry <span class="arr" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="https://wa.me/919656275128" rel="noopener">WhatsApp</a></div>
+      </article>
+    </div>
+    <div class="ss__viewer" aria-hidden="true">
+      <div class="ss__frames"><figure class="ss__frame" data-frame="0"><img src="assets/img/origin-harvest-1024.webp" srcset="assets/img/origin-harvest-640.webp 640w, assets/img/origin-harvest-1024.webp 1024w" sizes="(max-width:1023px) 100vw, 58vw" width="1024" height="1024" alt="A grower harvesting cardamom on a hillside plantation in the Western Ghats" loading="lazy" decoding="async"><span class="sf-pin"><i></i>Kerala, India</span><figure class="sf-inset"><img src="assets/img/harvest-hands-579.webp" srcset="assets/img/harvest-hands-579.webp 579w" sizes="260px" width="579" height="386" alt="Hands holding freshly picked cardamom capsules" loading="lazy" decoding="async"></figure></figure><figure class="ss__frame" data-frame="1"><img src="assets/img/harvest-vine-900.webp" srcset="assets/img/harvest-vine-480.webp 480w, assets/img/harvest-vine-900.webp 900w" sizes="(max-width:1023px) 100vw, 58vw" width="914" height="882" alt="A farmer picking ripe pepper berries from the vine into a basket" loading="lazy" decoding="async" style="object-position:40% 50%"><ul class="sf-chips"><li>Supplier options</li><li>Samples</li><li>Commercial terms</li></ul></figure><figure class="ss__frame" data-frame="2"><img src="assets/img/inspection-1264.webp" srcset="assets/img/inspection-640.webp 640w, assets/img/inspection-1264.webp 1264w" sizes="(max-width:1023px) 100vw, 58vw" width="1264" height="848" alt="Gloved hands sorting black peppercorns on an inspection tray beside samples of cardamom and cloves" loading="lazy" decoding="async"><div class="sf-spec"><span class="label">Checked against specification</span><ul><li>Sampling</li><li>Moisture</li><li>Purity</li><li>Grade</li></ul></div></figure><figure class="ss__frame" data-frame="3"><img src="assets/img/processing-1024.webp" srcset="assets/img/processing-640.webp 640w, assets/img/processing-1024.webp 1024w, assets/img/processing-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="1024" alt="Black peppercorns being cleaned on a woven bamboo sieve, chaff drifting in the light" loading="lazy" decoding="async"></figure><figure class="ss__frame" data-frame="4"><img src="assets/img/packing-pour-1024.webp" srcset="assets/img/packing-pour-640.webp 640w, assets/img/packing-pour-1024.webp 1024w, assets/img/packing-pour-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="1024" alt="Black peppercorns poured from a steel scoop into a lined kraft bulk bag" loading="lazy" decoding="async"><figure class="sf-inset sf-inset--right"><img src="assets/img/packaging-retail-1024.webp" srcset="assets/img/packaging-retail-640.webp 640w, assets/img/packaging-retail-1024.webp 1024w, assets/img/packaging-retail-1536.webp 1536w" sizes="300px" width="1536" height="1024" alt="Unbranded kraft pouches and jars of whole spices" loading="lazy" decoding="async"></figure></figure><figure class="ss__frame" data-frame="5"><img src="assets/img/shipment-1024.webp" srcset="assets/img/shipment-640.webp 640w, assets/img/shipment-1024.webp 1024w, assets/img/shipment-1536.webp 1536w" sizes="(max-width:1023px) 100vw, 58vw" width="1536" height="864" alt="Palletised export cartons and jute spice sacks beside an open shipping container at dusk" loading="lazy" decoding="async"><figure class="sf-inset"><img src="assets/img/sealed-sacks-1024.webp" srcset="assets/img/sealed-sacks-640.webp 640w, assets/img/sealed-sacks-1024.webp 1024w, assets/img/sealed-sacks-1536.webp 1536w" sizes="260px" width="1536" height="1024" alt="Stitched jute sacks of spices on a pallet" loading="lazy" decoding="async"></figure></figure><figure class="ss__frame" data-frame="6"><div class="sf-map"><div class="map rv" style="--d:.15s"><svg viewBox="0 0 1000 500" role="img" aria-label="Map connecting India with the Middle East, Europe, Asia and the Americas">
+<defs><pattern id="dtv" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(245,239,227,.28)"/></pattern><clipPath id="lcv"><polygon points="33,66 111,55 236,50 277,61 327,88 347,116 305,133 288,152 275,180 250,169 230,177 230,194 255,205 269,222 283,227 263,222 236,205 208,194 188,166 175,161 155,133 138,97 83,83 41,83"/><polygon points="283,227 333,222 361,250 402,266 388,311 338,347 319,375 305,402 291,383 300,333 305,300 275,263"/><polygon points="452,208 452,191 472,166 486,150 527,147 588,163 619,216 641,216 611,263 611,291 591,325 555,347 533,300 525,252 522,236 477,238"/><polygon points="472,150 500,144 527,127 538,138 555,144 577,150 600,150 597,172 622,216 644,205 661,188 658,177 686,180 702,200 713,227 722,211 755,188 772,216 777,244 794,222 800,200 833,188 838,166 861,152 888,125 944,88 1000,69 972,58 888,50 777,36 694,47 611,61 555,55 513,77 527,91 513,105 494,116 475,130"/><polygon points="816,311 838,300 877,283 894,280 905,302 925,325 916,352 888,355 861,338 819,344"/><polygon points="347,83 375,83 444,55 444,22 333,22 305,36"/></clipPath></defs>
+<rect width="1000" height="500" fill="url(#dtv)" clip-path="url(#lcv)"/>
+<g fill="none" stroke="#e3a72f" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
+<g font-family="Hanken Grotesk,sans-serif" font-size="17" fill="#f5efe3">
+<circle class="node" cx="711" cy="222" r="7" fill="#e3a72f"/><circle cx="711" cy="222" r="6" fill="#e3a72f"/><text x="722" y="248">India</text>
+<circle cx="639" cy="181" r="5" fill="#f5efe3"/><text x="560" y="168">Middle East</text><circle cx="528" cy="111" r="5" fill="#f5efe3"/><text x="540" y="104">Europe</text>
+<circle cx="792" cy="222" r="5" fill="#f5efe3"/><text x="804" y="228">Asia</text><circle cx="300" cy="230" r="5" fill="#f5efe3"/><text x="248" y="258">Americas</text></g></svg></div></div></figure><figure class="ss__frame" data-frame="7"><img src="assets/img/spices-dark-1024.webp" srcset="assets/img/spices-dark-640.webp 640w, assets/img/spices-dark-1024.webp 1024w, assets/img/spices-dark-1600.webp 1600w, assets/img/spices-dark-1920.webp 1920w" sizes="(max-width:1023px) 100vw, 58vw" width="1920" height="1080" alt="Green cardamom, cloves, black pepper and cinnamon on a dark surface" loading="lazy" decoding="async"><div class="sf-route"><svg viewBox="0 0 500 200" aria-hidden="true"><path class="dash" d="M40 160 C 140 40, 330 30, 460 70" fill="none" stroke="#e3a72f" stroke-width="2.5"/><circle cx="40" cy="160" r="8" fill="#e3a72f"/><circle cx="460" cy="70" r="10" fill="#f5efe3"/><circle cx="460" cy="70" r="22" fill="none" stroke="#f5efe3" stroke-opacity=".45"/></svg><span class="a">Origin</span><span class="b">Your facility</span></div></figure></div>
+      <div class="ss__rail"><i class="ss__fill"></i><img class="ss__seed" src="assets/img/spices/peppercorn-2.webp" width="34" height="34" alt=""><b style="--t:0">01</b><b style="--t:0.14285714285714285">02</b><b style="--t:0.2857142857142857">03</b><b style="--t:0.42857142857142855">04</b><b style="--t:0.5714285714285714">05</b><b style="--t:0.7142857142857143">06</b><b style="--t:0.8571428571428571">07</b><b style="--t:1">08</b></div>
+      <div class="ss__count"><b data-story-n>01</b><span>/ 08</span><em data-story-k>Origin</em></div>
+    </div>
+  </div>
+  <div class="wrap ss__outro"><p class="note">Stage photography is representative of the spices and origins Merchantora works with.</p></div>
 </section>
 
 <section class="section bg-deep on-dark" id="solutions" aria-labelledby="why-h">
@@ -302,26 +314,6 @@
     <div class="why">
       <div class="why__row rv" style="--d:0s"><b>01</b><h3>Source first</h3><p>Trusted relationships closer to origin.</p></div><div class="why__row rv" style="--d:0.06s"><b>02</b><h3>Market intelligence</h3><p>Data-driven commodity insights.</p></div><div class="why__row rv" style="--d:0.12s"><b>03</b><h3>Quality control</h3><p>Specification-based inspection and verification.</p></div><div class="why__row rv" style="--d:0.18s"><b>04</b><h3>Reliable execution</h3><p>Coordinated sourcing and shipment processes.</p></div><div class="why__row rv" style="--d:0.24s"><b>05</b><h3>Global reach</h3><p>Connecting origins with international buyers.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="section bg-forest on-dark" id="markets" aria-labelledby="markets-h">
-  <div class="wrap markets">
-    <div>
-      <span class="eyebrow">Global markets</span>
-      <h2 id="markets-h" data-split>From origin <em class="accent">to global markets.</em></h2>
-      <p class="lead rv" style="margin-top:22px">Connecting spice origins with global markets, through reliable sourcing and efficient supply.</p>
-      <ul class="market-list rv"><li><b>India</b><span>Origin relationships and supply coordination closer to producing regions.</span></li><li><b>Middle East</b><span>Trade support for importers, wholesalers, manufacturers and food businesses.</span></li><li><b>Global markets</b><span>Flexible sourcing and shipment coordination built around destination requirements.</span></li></ul>
-      <div class="rv" style="margin-top:30px"><a class="btn btn--ghost" href="export.html">Explore Markets &amp; Export <span class="arr" aria-hidden="true">→</span></a></div>
-    </div>
-    <div class="map rv" style="--d:.15s"><svg viewBox="0 0 1000 500" role="img" aria-label="Map connecting India with the Middle East, Europe, Asia and the Americas">
-<defs><pattern id="dt" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(245,239,227,.28)"/></pattern><clipPath id="lc"><polygon points="33,66 111,55 236,50 277,61 327,88 347,116 305,133 288,152 275,180 250,169 230,177 230,194 255,205 269,222 283,227 263,222 236,205 208,194 188,166 175,161 155,133 138,97 83,83 41,83"/><polygon points="283,227 333,222 361,250 402,266 388,311 338,347 319,375 305,402 291,383 300,333 305,300 275,263"/><polygon points="452,208 452,191 472,166 486,150 527,147 588,163 619,216 641,216 611,263 611,291 591,325 555,347 533,300 525,252 522,236 477,238"/><polygon points="472,150 500,144 527,127 538,138 555,144 577,150 600,150 597,172 622,216 644,205 661,188 658,177 686,180 702,200 713,227 722,211 755,188 772,216 777,244 794,222 800,200 833,188 838,166 861,152 888,125 944,88 1000,69 972,58 888,50 777,36 694,47 611,61 555,55 513,77 527,91 513,105 494,116 475,130"/><polygon points="816,311 838,300 877,283 894,280 905,302 925,325 916,352 888,355 861,338 819,344"/><polygon points="347,83 375,83 444,55 444,22 333,22 305,36"/></clipPath></defs>
-<rect width="1000" height="500" fill="url(#dt)" clip-path="url(#lc)"/>
-<g fill="none" stroke="#e3a72f" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
-<g font-family="Hanken Grotesk,sans-serif" font-size="17" fill="#f5efe3">
-<circle class="node" cx="711" cy="222" r="7" fill="#e3a72f"/><circle cx="711" cy="222" r="6" fill="#e3a72f"/><text x="722" y="248">India</text>
-<circle cx="639" cy="181" r="5" fill="#f5efe3"/><text x="560" y="168">Middle East</text><circle cx="528" cy="111" r="5" fill="#f5efe3"/><text x="540" y="104">Europe</text>
-<circle cx="792" cy="222" r="5" fill="#f5efe3"/><text x="804" y="228">Asia</text><circle cx="300" cy="230" r="5" fill="#f5efe3"/><text x="248" y="258">Americas</text></g></svg></div>
   </div>
 </section>
 
@@ -334,26 +326,17 @@
   </div>
 </section>
 
-<section class="section bg-cream" id="private" aria-labelledby="pl-h">
-  <div class="wrap pl">
-    <div>
-      <span class="eyebrow">Private label</span>
-      <h2 id="pl-h" data-split>From ingredient <em class="accent">to brand.</em></h2>
-      <p class="lead rv" style="margin:22px 0 30px">Sourcing and private-label spice solutions, from specification to finished pack.</p>
-      <a class="btn rv" href="private-label.html">Explore Private Label <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-    <div class="pl__stage rv-img"><div class="packs" aria-hidden="true"><div class="pack"><b>BLACK PEPPER</b><span class="mark">M</span><small>PREMIUM GRADE</small></div><div class="pack"><b>CARDAMOM</b><span class="mark">M</span><small>PREMIUM GRADE</small></div><div class="pack"><b>CASSIA</b><span class="mark">M</span><small>PREMIUM GRADE</small></div></div></div>
+<section class="pl-band on-dark" id="private" aria-labelledby="pl-h">
+  <div class="pl-band__img"><span data-parallax=".14" style="position:absolute;inset:-8% 0"><img src="assets/img/packaging-retail-1024.webp" srcset="assets/img/packaging-retail-640.webp 640w, assets/img/packaging-retail-1024.webp 1024w, assets/img/packaging-retail-1536.webp 1536w" sizes="100vw" width="1536" height="1024" alt="Unbranded kraft pouches and glass jars filled with cardamom, black pepper, cassia and star anise" loading="lazy" decoding="async"></span></div>
+  <div class="wrap pl-band__copy">
+    <span class="eyebrow">Private label</span>
+    <h2 id="pl-h" data-split>From ingredient <em class="accent">to brand.</em></h2>
+    <p class="lead rv" style="margin:22px 0 30px">Sourcing and private-label spice solutions, from specification to finished pack.</p>
+    <a class="btn btn--gold rv" href="private-label.html">Explore Private Label <span class="arr" aria-hidden="true">→</span></a>
   </div>
 </section>
 
-<section class="section bg-ivory" id="sustainability" aria-labelledby="sus-h">
-  <div class="wrap two">
-    <div><span class="eyebrow">Sustainability</span><h2 id="sus-h" data-split>Better sourcing <em class="accent">for a changing world.</em></h2></div>
-    <ul class="ruled rv"><li><b>Responsible sourcing</b><span>Suppliers chosen on consistency and conduct</span></li><li><b>Traceability</b><span>Records that follow each lot</span></li><li><b>Supplier relationships</b><span>Long-term over one-off</span></li><li><b>Efficient logistics</b><span>Less handling, less delay</span></li><li><b>Long-term partnerships</b><span>Supporting growers who improve practice</span></li></ul>
-  </div>
-</section>
-
-<section class="section bg-ivory" id="insights" aria-labelledby="ins-h" style="padding-top:0">
+<section class="section bg-ivory" id="insights" aria-labelledby="ins-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Insights</span><h2 id="ins-h" data-split>Inside <em class="accent">the spice trade.</em></h2></div><div class="rv"><a class="link" href="insights.html">Market intelligence →</a></div></div>
     <div class="icards"><article class="icard rv" style="--d:0s"><span class="label">Market Intelligence</span><div><h3>Reading the pepper market</h3><p>Understanding the forces behind pepper market movement.</p><span class="soon">Article coming soon</span></div></article><article class="icard rv" style="--d:0.08s"><span class="label">Origin Stories</span><div><h3>A harvest season in Kerala</h3><p>A closer look at the origin and seasonality behind supply.</p><span class="soon">Article coming soon</span></div></article><article class="icard rv" style="--d:0.16s"><span class="label">Commodity Insights</span><div><h3>Cardamom: grade and seasonality</h3><p>How grade and harvest timing influence cardamom sourcing.</p><span class="soon">Article coming soon</span></div></article><article class="icard rv" style="--d:0.24s"><span class="label">Industry Trends</span><div><h3>From origin to port</h3><p>What happens between origin supply and export shipment.</p><span class="soon">Article coming soon</span></div></article></div>
@@ -369,7 +352,7 @@
 
 
 <section class="cta" aria-labelledby="cta-h">
-  <div class="cta__bg"><span data-parallax=".25" style="display:block;height:100%"><img src="assets/img/cloves-600.webp" srcset="assets/img/cloves-600.webp 600w" sizes="100vw" width="600" height="600" alt="Whole cloves in a dark stone bowl" loading="lazy" decoding="async"></span></div>
+  <div class="cta__bg"><span data-parallax=".25" style="display:block;height:100%"><img src="assets/img/spices-dark-1024.webp" srcset="assets/img/spices-dark-640.webp 640w, assets/img/spices-dark-1024.webp 1024w, assets/img/spices-dark-1600.webp 1600w, assets/img/spices-dark-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Green cardamom, cloves, black pepper and cinnamon on a dark surface" loading="lazy" decoding="async"></span></div>
   <div class="wrap">
     <h2 id="cta-h" class="rv">Tell us<br>what you’re looking for.</h2>
     <p class="rv" style="--d:.1s">From a single shipment to long-term supply partnerships, let’s build a sourcing solution around your requirements.</p>

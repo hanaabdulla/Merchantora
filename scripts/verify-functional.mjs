@@ -86,19 +86,28 @@ check('mobile menu opens', await mp.getAttribute('.burger', 'aria-expanded') ===
 await mp.click('#menu a[href="sourcing.html"]');
 await mp.waitForURL(/sourcing\.html/);
 check('mobile menu link navigates', (await mp.textContent('h1')).includes('Sourced'));
-check('hero video not loaded on mobile', await (async () => { await mp.goto(BASE + 'index.html'); await mp.waitForTimeout(1500); return (await mp.$$('.hero video source')).length === 0; })());
+check('mobile hero: basket pour runs', await (async () => { await mp.goto(BASE + 'index.html'); await mp.waitForTimeout(2500); return mp.$eval('.hero', e => e.classList.contains('is-live')); })());
 
-// 8. Desktop video lazy-loads after load
-await page.goto(BASE + 'index.html'); await page.waitForTimeout(2500);
-check('desktop hero video sources attached after load', (await page.$$('.hero video source')).length === 2);
+// 8. Hero pour: headline visible at once, live canvas, settles, replay works
+await page.goto(BASE + 'index.html'); await page.waitForTimeout(400);
+check('hero headline visible immediately', await page.$eval('.hero h1', e => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility === 'visible'));
+await page.waitForTimeout(16000);
+check('hero pour settles and stops', await page.$eval('.hero', e => e.classList.contains('is-live') && e.classList.contains('is-settled')));
+await page.click('.hero__replay'); await page.waitForTimeout(300);
+check('hero replay restarts the pour', !(await page.$eval('.hero', e => e.classList.contains('is-settled'))));
+check('hero has no video', (await page.$$('.hero video')).length === 0);
+// story: active stage follows scroll; all 8 stages present
+check('story has 8 stages and frames', (await page.$$('[data-step]')).length === 8 && (await page.$$('.ss__viewer [data-frame]')).length === 8);
+await page.evaluate(() => { const el = document.getElementById('stage-6'); const r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * .55, behavior: 'instant' }); }); await page.waitForTimeout(600);
+check('story: stage 6 active on scroll', await page.$eval('#stage-6', e => e.classList.contains('is-active')) && (await page.textContent('[data-story-n]')) === '06');
 
 // 9. Reduced motion: scenes render static end states, no pinning
 const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const rp = await rm.newPage(); const rerr = []; rp.on('pageerror', e => rerr.push(e.message));
-await rp.goto(BASE + 'index.html'); await rp.waitForTimeout(800);
-check('reduced motion: no hero video', (await rp.$$('.hero video')).length === 0);
+await rp.goto(BASE + 'index.html'); await rp.waitForTimeout(1500);
+check('reduced motion: hero drawn settled, no animation loop', await rp.$eval('.hero', e => e.classList.contains('is-settled')));
 check('reduced motion: dust scene static', await rp.$eval('.dust-scene', e => e.classList.contains('is-static')));
-check('reduced motion: journey not pinned', !(await rp.$eval('.journey', e => e.classList.contains('is-pinned'))));
+check('reduced motion: all story stages shown', (await rp.$$('.ss__step.is-active')).length === 8);
 await rp.goto(BASE + 'private-label.html');
 check('reduced motion: pack scene static', await rp.$eval('.pack-scene', e => e.classList.contains('is-static')));
 check('reduced motion: no errors', rerr.length === 0, rerr.join('; '));

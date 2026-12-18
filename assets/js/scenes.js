@@ -36,28 +36,253 @@
   const pinProgress = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
 
   /* ===================================================================
-     HERO — pointer + scroll parallax on the three spice depth layers
+     HERO — a live studio scene. Real-photo spices are poured into a real
+     woven basket: 2D rigid bodies (circle colliders, sized per spice),
+     restitution and friction per contact, settling torque so elongated
+     pods come to rest lying flat, sleep, and the loop stops once settled.
+     Hard landings throw up a little spice dust. Ambient pieces (CSS) drift
+     through three depth planes; pointer and scroll add parallax.
      =================================================================== */
-  const spices = $('.hero .spices');
-  if (spices && !reduced) {
-    const hero = spices.closest('.hero');
-    $$('.spice-layer', spices).forEach(l => l.style.setProperty('--depth', l.dataset.depth));
-    if (fine) {
+  const hero = $('[data-hero]');
+  if (hero) {
+    const canvas = $('.hero__pour', hero), ctx = canvas.getContext('2d');
+    const dustC = $('.hero__dust', hero), dctx = dustC.getContext('2d');
+    const basketImg = $('.hero__basket', hero);
+    const BW = 963, RIM = { cx: 483, cy: 203, rx: 426, ry: 150 };   // basket cutout px (scripts/images.mjs)
+    const floorY = x => 372 - 190 * ((x - RIM.cx) / 380) ** 2;      // inner bowl, in basket px
+    const slopeAt = x => -380 * (x - RIM.cx) / 144400;
+    const XL = RIM.cx - 380, XR = RIM.cx + 380;
+    // per spice: collider radius, drawn length (basket px), elongated?, dust colour
+    const KIND = {
+      cardamom: { r: 16, len: 64, long: true, dust: '#b7b26a' },
+      peppercorn: { r: 9.5, len: 22, long: false, dust: '#6b4a30' },
+      clove: { r: 12, len: 54, long: true, dust: '#7a4a2a' },
+      'star-anise': { r: 22, len: 52, long: false, dust: '#9a5a2e' },
+      nutmeg: { r: 18.5, len: 44, long: false, dust: '#b08a5c' },
+    };
+    const kinds = Object.keys(KIND);
+    const srcs = canvas.dataset.pour.split('|').map(s => s.split(','));
+    const [backSrc, frontSrc] = canvas.dataset.basket.split('|');
+    let imgs = {}, back, front, items = [], sparks = [], running = false, simT = 0, last = 0, visibleNow = true, rect = null, s = 1, W = 0, H = 0;
+
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+    const stage = $('.hero__stage', hero);
+    const measure = () => {
+      W = stage.offsetWidth; H = stage.offsetHeight;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      dustC.width = Math.round(hero.offsetWidth * DPR); dustC.height = Math.round(hero.offsetHeight * DPR);
+      // basket rectangle in stage coordinates; divide out the stage's scroll scale
+      const sr = stage.getBoundingClientRect(), br = basketImg.getBoundingClientRect(), k = sr.width / W || 1;
+      rect = { x: (br.left - sr.left) / k, y: (br.top - sr.top) / k, w: br.width / k };
+      s = rect.w / BW;
+    };
+
+    const reset = () => {
+      seed = 11 + Math.floor(Math.random() * 997);
+      const mix = small() ? { cardamom: 60, peppercorn: 44, clove: 14, 'star-anise': 7, nutmeg: 5 } : { cardamom: 96, peppercorn: 70, clove: 24, 'star-anise': 12, nutmeg: 8 };
+      const bag = [];
+      for (const k of kinds) for (let i = 0; i < mix[k]; i++) bag.push(k);
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      // a couple of star anise and nutmeg near the end so they crown the pile
+      const top = -(rect.y / s) - 40;
+      items = bag.map((k, i) => {
+        const K = KIND[k], list = imgs[k];
+        const sway = Math.sin(i * .07) * 60;
+        return {
+          k, K, im: list[Math.floor(rnd() * list.length)], r: K.r * (.92 + rnd() * .16),
+          x: RIM.cx + sway + gauss() * 90, y: top - rnd() * 80, vx: (rnd() - .5) * 90, vy: 260 + rnd() * 220,
+          a: rnd() * Math.PI * 2, w: (rnd() - .5) * 9, roll: rnd() * 6.28, rollV: K.long ? 6 + rnd() * 6 : 0,
+          flip: rnd() > .5 ? 1 : -1, t0: i * (small() ? .03 : .019) + rnd() * .03,
+          live: false, asleep: false, sleep: 0, contact: false, landed: false,
+        };
+      });
+      sparks = []; simT = 0;
+      hero.classList.remove('is-settled');
+    };
+
+    const spray = (p, speed) => {
+      const n = Math.min(10, 3 + (speed / 300) | 0);
+      for (let i = 0; i < n; i++) sparks.push({ x: p.x + (rnd() - .5) * p.r, y: p.y + p.r * .6, vx: (rnd() - .5) * 260, vy: -120 - rnd() * 260, life: .6 + rnd() * .5, c: p.K.dust, sz: 1 + rnd() * 2 });
+    };
+
+    const step = dt => {
+      simT += dt;
+      const G = 2200;
+      for (const p of items) {
+        if (!p.live) { if (simT >= p.t0) p.live = true; else continue; }
+        if (p.asleep) continue;
+        p.contact = false;
+        p.vy += G * dt; p.vx *= .999; p.vy *= .999;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.a += p.w * dt; p.roll += p.rollV * dt;
+        const fy = floorY(p.x) - p.r;
+        if (p.y > fy) {
+          if (!p.landed && p.vy > 650) spray(p, p.vy);
+          p.landed = true;
+          p.y = fy;
+          if (p.vy > 0) p.vy *= p.k === 'peppercorn' ? -.34 : -.2;   // peppercorns bounce a little more
+          p.vx = p.vx * .84 - slopeAt(p.x) * 900 * dt;
+          p.contact = true;
+        }
+        if (p.x < XL + p.r) { p.x = XL + p.r; p.vx = Math.abs(p.vx) * .3; p.contact = true; }
+        if (p.x > XR - p.r) { p.x = XR - p.r; p.vx = -Math.abs(p.vx) * .3; p.contact = true; }
+      }
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i]; if (!a.live) continue;
+        for (let j = i + 1; j < items.length; j++) {
+          const b = items[j]; if (!b.live || (a.asleep && b.asleep)) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, min = (a.r + b.r) * .9;
+          if (d2 >= min * min || d2 === 0) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, over = min - d;
+          const ia = a.asleep ? 0 : 1 / (a.r * a.r), ib = b.asleep ? 0 : 1 / (b.r * b.r), m = ia + ib;   // inverse mass ~ 1/size²
+          if (!m) continue;
+          a.x -= nx * over * ia / m; a.y -= ny * over * ia / m;
+          b.x += nx * over * ib / m; b.y += ny * over * ib / m;
+          const rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx + rvy * ny;
+          if (vn < 0) {
+            if (!b.landed && vn < -650) { spray(b, -vn); }
+            a.landed = b.landed = a.landed || b.landed || ny > .3;
+            const e = (a.k === 'peppercorn' || b.k === 'peppercorn') ? .3 : .16;
+            const jn = -(1 + e) * vn / m;
+            a.vx -= jn * nx * ia; a.vy -= jn * ny * ia; b.vx += jn * nx * ib; b.vy += jn * ny * ib;
+            const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty, f = .55 / m;   // dry spice is grippy: piles hold a slope
+            a.vx += vt * tx * f * ia; a.vy += vt * ty * f * ia; b.vx -= vt * tx * f * ib; b.vy -= vt * ty * f * ib;
+            a.w += vt * .012 * (a.asleep ? 0 : 1); b.w -= vt * .012 * (b.asleep ? 0 : 1);
+          }
+          if (ny > .3) b.contact = true; else if (ny < -.3) a.contact = true;
+          if (b.asleep && over > 3 && Math.abs(vn) > 180) b.asleep = false;
+          if (a.asleep && over > 3 && Math.abs(vn) > 180) a.asleep = false;
+        }
+      }
+      let done = simT > 1;
+      for (const p of items) {
+        if (!p.live) { done = false; continue; }
+        if (p.asleep) continue;
+        if (p.contact) {
+          p.w *= .85; p.rollV *= .88; p.vx *= .96;
+          if (p.K.long) { // turn to lie along the surface
+            const target = Math.atan(slopeAt(p.x));
+            const diff = ((p.a - target) % Math.PI + Math.PI * 1.5) % Math.PI - Math.PI / 2;
+            p.a -= diff * Math.min(1, 6 * dt) * .5;
+          }
+          if (Math.hypot(p.vx, p.vy) < 30 && Math.abs(p.w) < .8) { p.sleep += dt; if (p.sleep > .25) { p.asleep = true; p.vx = p.vy = p.w = 0; } }
+          else p.sleep = 0;
+        }
+        if (!p.asleep) done = false;
+      }
+      for (const q of sparks) { q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; }
+      sparks = sparks.filter(q => q.life > 0);
+      return (done && !sparks.length) || simT > 14;
+    };
+
+    const draw = () => {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.translate(rect.x, rect.y); ctx.scale(s, s);
+      const bh = back.height * BW / back.width;
+      ctx.drawImage(back, 0, 0, BW, bh);
+      const order = items.filter(p => p.live).sort((a, b) => a.y - b.y);
+      for (const p of order) {
+        const w = p.K.len * p.r / p.K.r, h = w * p.im.height / p.im.width;
+        const squash = p.K.long ? .7 + .3 * Math.abs(Math.cos(p.roll)) : 1;   // apparent width as a pod rolls about its axis
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(p.flip, squash);
+        ctx.drawImage(p.im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+      // depth: what lies deeper in the basket sits in its shadow
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(RIM.cx, RIM.cy, RIM.rx, RIM.ry + 60, 0, 0, Math.PI * 2); ctx.clip();
+      const g = ctx.createLinearGradient(0, RIM.cy - 40, 0, RIM.cy + RIM.ry + 10);
+      g.addColorStop(0, 'rgba(20,10,4,0)'); g.addColorStop(1, 'rgba(20,10,4,.42)');
+      ctx.fillStyle = g; ctx.fillRect(0, RIM.cy - 40, BW, 400);
+      ctx.restore();
+      ctx.drawImage(front, 0, 0, BW, bh);
+      for (const q of sparks) { ctx.globalAlpha = Math.min(1, q.life * 1.6) * .8; ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.sz, q.sz); }
+      ctx.globalAlpha = 1;
+    };
+
+    const loop = now => {
+      if (!running) return;
+      const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
+      let finished = false;
+      for (let i = 0; i < 3; i++) finished = step(dt / 3) || finished;
+      draw();
+      if (finished) { running = false; hero.classList.add('is-settled'); return; }
+      if (!visibleNow) { running = false; return; }
+      requestAnimationFrame(loop);
+    };
+    const play = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); };
+    const pour = () => {
+      reset();
+      if (reduced) { for (let i = 0; i < 2400 && !step(1 / 120); i++); sparks = []; draw(); hero.classList.add('is-settled'); return; }
+      play();
+    };
+
+    /* ambient dust: fine golden motes and a warm haze around the basket */
+    let motes = [], dustOn = false, draf = 0, hp = 0, hpE = 0;
+    const haze = document.createElement('canvas'); haze.width = haze.height = 128;
+    { const c = haze.getContext('2d'), rg = c.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(227,160,60,.16)'); rg.addColorStop(1, 'rgba(227,160,60,0)'); c.fillStyle = rg; c.fillRect(0, 0, 128, 128); }
+    const buildDust = () => {
+      const n = small() ? 140 : 360;
+      motes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < .85 ? .6 + Math.random() * 1.2 : 1.8 + Math.random() * 1.4, a: .15 + Math.random() * .5, sp: 6 + Math.random() * 18, ph: Math.random() * 6.28, c: ['#f2cf7d', '#e3a72f', '#c98a3a', '#f7e2ad'][Math.random() * 4 | 0] }));
+    };
+    const dustFrame = now => {
+      draf = 0; if (!dustOn) return;
+      const t = now / 1000;
+      hpE += (hp - hpE) * .1;
+      dctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      dctx.clearRect(0, 0, W, H);
+      if (rect) {
+        dctx.globalAlpha = 1 - hpE;
+        const cx = rect.x + rect.w * .5, cy = rect.y + rect.w * .2, R = rect.w * 1.1;
+        dctx.drawImage(haze, cx - R / 2 + Math.sin(t * .3) * 20, cy - R / 2, R, R);
+      }
+      for (const m of motes) {
+        m.y -= m.sp * .016; if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+        const x = m.x + Math.sin(t * .5 + m.ph) * 10 + (m.x - W * .6) * hpE * .6, y = m.y - hpE * 160 * (m.r);
+        dctx.globalAlpha = m.a * (.6 + .4 * Math.sin(t * 1.3 + m.ph)) * (1 - hpE * .8);
+        dctx.fillStyle = m.c; dctx.fillRect(x, y, m.r, m.r);
+      }
+      dctx.globalAlpha = 1;
+      draf = requestAnimationFrame(dustFrame);
+    };
+
+    // pointer + scroll parallax for the ambient planes and the stage
+    if (fine && !reduced) {
       let raf = 0, mx = 0, my = 0;
       hero.addEventListener('pointermove', e => {
         mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
-        if (!raf) raf = requestAnimationFrame(() => { raf = 0; spices.style.setProperty('--mx', mx.toFixed(3)); spices.style.setProperty('--my', my.toFixed(3)); });
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--my', my.toFixed(3)); });
       });
     }
-    watch(hero, () => spices.style.setProperty('--sy', Math.round(Math.min(scrollY, innerHeight) * .35)));
-    // CSS animations keep running off-screen unless paused
-    hero.addEventListener('scene:out', () => spices.style.setProperty('--play', 'paused'));
-    hero.addEventListener('scene:in', () => spices.style.removeProperty('--play'));
-    const style = document.createElement('style');
-    style.textContent = '.spices .spice,.spices .spice img,.spices .dust i{animation-play-state:var(--play,running)}';
-    document.head.append(style);
-  }
+    $$('.hero__amb', hero).forEach(l => l.style.setProperty('--depth', l.dataset.depth));
+    if (!reduced) watch(hero, () => { hp = clamp(scrollY / innerHeight); hero.style.setProperty('--hp', hp.toFixed(3)); });
 
+    (async () => {
+      try {
+        const load = list => Promise.all(list.map(loadImg));
+        const loaded = await Promise.all([loadImg(backSrc), loadImg(frontSrc), ...srcs.map(load)]);
+        [back, front] = loaded; kinds.forEach((k, i) => { imgs[k] = loaded[i + 2]; });
+      } catch { return; } // the static basket image stays
+      measure();
+      hero.classList.add('is-live');
+      const replay = document.createElement('button');
+      replay.className = 'hero__replay'; replay.type = 'button'; replay.textContent = 'Pour again ↻';
+      replay.addEventListener('click', () => { running = false; requestAnimationFrame(pour); });
+      hero.append(replay);
+      const startDust = () => { if (reduced) return; if (!motes.length) buildDust(); dustOn = true; if (!draf) draf = requestAnimationFrame(dustFrame); };
+      hero.addEventListener('scene:in', () => { visibleNow = true; hero.style.removeProperty('--play'); startDust(); if (items.some(p => !p.asleep) && !hero.classList.contains('is-settled')) play(); });
+      hero.addEventListener('scene:out', () => { visibleNow = false; dustOn = false; hero.style.setProperty('--play', 'paused'); });
+      let rz = 0;
+      addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measure(); buildDust(); if (items.length) draw(); }, 150); });
+      startDust();
+      // start the pour once the headline has landed
+      setTimeout(pour, reduced ? 0 : 650);
+    })();
+  }
   /* ===================================================================
      SCENE B — spice constellation: objects drift into place and turn
      with scroll; pointer adds a gentle 3D tilt by depth.
@@ -97,173 +322,6 @@
     });
     watch(stage, update);
     stage.addEventListener('scene:in', update);
-  });
-
-  /* ===================================================================
-     SCENE A — cardamom pods fall into a woven basket.
-     Small 2D rigid-body sim: circles for collision, elongated sprites for
-     rendering, a fake "roll about the long axis" for 3D tumbling, and
-     settling torque so pods come to rest lying flat. The loop stops once
-     every pod is asleep.
-     =================================================================== */
-  $$('[data-basket]').forEach(async box => {
-    const canvas = $('canvas', box);
-    const ctx = canvas.getContext('2d');
-    const [podSrc, backSrc, frontSrc] = box.dataset.sprites.split('|');
-    const W = 1000, H = 760, BY = 120;            // logical space; basket drawn at y=BY
-    const CX = 500, CY = BY + 190, RX = 420, RY = 92; // rim ellipse
-    const R = 15, PW = 64, PH = 37;               // collider radius, sprite size
-    const floorY = x => 372 - 64 * ((x - CX) / 400) ** 2;
-    const XL = 128, XR = 872;
-    let pod, back, front, pods = [], running = false, started = false, simT = 0, last = 0;
-
-    const resize = () => {
-      const w = box.clientWidth, h = box.clientHeight;
-      canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
-      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-      if (pods.length) draw();
-    };
-    // deterministic pseudo-random so every pour is natural but repeatable
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-
-    const reset = () => {
-      seed = 7 + Math.floor(Math.random() * 1000);
-      const n = small() ? 80 : 120;
-      pods = Array.from({ length: n }, (_, i) => ({
-        x: clamp(CX + gauss() * 170, 200, 800), y: -40 - rnd() * 40,
-        vx: (rnd() - .5) * 60, vy: 40 + rnd() * 80,
-        a: rnd() * Math.PI, w: (rnd() - .5) * 7,          // angle, angular velocity
-        roll: rnd() * 6.28, rollV: 5 + rnd() * 6,           // spin about long axis (visual)
-        s: .88 + rnd() * .24, flip: rnd() > .5 ? 1 : -1,
-        t0: i * .042 + rnd() * .05, live: false, sleep: 0, asleep: false, contact: false,
-      }));
-      simT = 0;
-    };
-
-    const step = dt => {
-      simT += dt;
-      const G = 1900;
-      for (const p of pods) {
-        if (!p.live) { if (simT >= p.t0) p.live = true; else continue; }
-        if (p.asleep) continue;
-        p.contact = false;
-        p.vy += G * dt;
-        p.vx *= .999; p.vy *= .999;
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        p.a += p.w * dt;
-        p.roll += p.rollV * dt;
-        // floor (bowl-shaped inner bottom of the basket)
-        const fy = floorY(p.x) - R;
-        if (p.y > fy) {
-          p.y = fy;
-          if (p.vy > 0) p.vy *= -.22;
-          const slope = -148 * (p.x - CX) / 160000; // dy/dx of the floor
-          p.vx = p.vx * .86 - slope * 900 * dt;    // slide toward the centre, with friction
-          p.contact = true;
-        }
-        if (p.x < XL + R) { p.x = XL + R; p.vx = Math.abs(p.vx) * .3; p.contact = true; }
-        if (p.x > XR - R) { p.x = XR - R; p.vx = -Math.abs(p.vx) * .3; p.contact = true; }
-      }
-      // pod–pod collisions
-      for (let i = 0; i < pods.length; i++) {
-        const a = pods[i]; if (!a.live) continue;
-        for (let j = i + 1; j < pods.length; j++) {
-          const b = pods[j]; if (!b.live || (a.asleep && b.asleep)) continue;
-          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, min = 2 * R * .92;
-          if (d2 >= min * min || d2 === 0) continue;
-          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, over = min - d;
-          const ma = a.asleep ? 0 : 1, mb = b.asleep ? 0 : 1, m = ma + mb;
-          a.x -= nx * over * ma / m; a.y -= ny * over * ma / m;
-          b.x += nx * over * mb / m; b.y += ny * over * mb / m;
-          const rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx + rvy * ny;
-          if (vn < 0) {
-            const jn = -(1.18) * vn / m;                       // restitution .18
-            a.vx -= jn * nx * ma; a.vy -= jn * ny * ma; b.vx += jn * nx * mb; b.vy += jn * ny * mb;
-            const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;  // friction + induced spin
-            a.vx += vt * tx * .2 * ma; a.vy += vt * ty * .2 * ma; b.vx -= vt * tx * .2 * mb; b.vy -= vt * ty * .2 * mb;
-            a.w += vt * .012 * ma; b.w -= vt * .012 * mb;
-          }
-          if (ny > .3) b.contact = true; else if (ny < -.3) a.contact = true;
-          if (b.asleep && over > 3 && Math.abs(vn) > 160) b.asleep = false;
-        }
-      }
-      // settling: contact damps spin and turns pods to lie along the surface
-      let done = simT > 1;
-      for (const p of pods) {
-        if (!p.live) { done = false; continue; }
-        if (p.asleep) continue;
-        if (p.contact) {
-          p.w *= .9; p.rollV *= .9;
-          const target = Math.atan(-148 * (p.x - CX) / 160000) + (p.flip > 0 ? 0 : 0);
-          let diff = ((p.a - target) % Math.PI + Math.PI * 1.5) % Math.PI - Math.PI / 2; // nearest lying angle
-          p.a -= diff * Math.min(1, 6 * dt) * .5;
-          const sp = Math.hypot(p.vx, p.vy);
-          if (sp < 22 && Math.abs(p.w) < .5) { p.sleep += dt; if (p.sleep > .35) { p.asleep = true; p.vx = p.vy = p.w = 0; } }
-          else p.sleep = 0;
-        }
-        if (!p.asleep) done = false;
-      }
-      return done || simT > 10;
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(back, 0, BY, 1000, 640);
-      const order = pods.filter(p => p.live).sort((a, b) => a.y - b.y);
-      for (const p of order) {
-        const squash = .62 + .38 * Math.abs(Math.cos(p.roll)); // apparent width as the pod rolls
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.a);
-        ctx.scale(p.s * p.flip, p.s * squash);
-        ctx.drawImage(pod, -PW / 2, -PH / 2, PW, PH);
-        ctx.restore();
-      }
-      // depth: pods deeper inside the basket sit in its shadow
-      ctx.save();
-      ctx.beginPath(); ctx.ellipse(CX, CY, RX - 6, RY + 60, 0, 0, Math.PI * 2); ctx.clip();
-      const g = ctx.createLinearGradient(0, CY - 60, 0, CY + RY);
-      g.addColorStop(0, 'rgba(25,14,5,0)'); g.addColorStop(1, 'rgba(25,14,5,.38)');
-      ctx.fillStyle = g; ctx.fillRect(0, CY - 60, W, 300);
-      ctx.restore();
-      ctx.drawImage(front, 0, BY, 1000, 640);
-    };
-
-    const loop = now => {
-      if (!running) return;
-      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-      let finished = false;
-      const sub = 3;
-      for (let i = 0; i < sub; i++) finished = step(dt / sub) || finished;
-      draw();
-      if (finished) { running = false; return; }
-      if (!visibleNow) { running = false; return; } // resume on scene:in
-      requestAnimationFrame(loop);
-    };
-    let visibleNow = false;
-    const play = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); };
-    const pour = () => {
-      reset();
-      if (reduced) { for (let i = 0; i < 1400 && !step(1 / 120); i++); draw(); return; }
-      play();
-    };
-
-    try { [pod, back, front] = await Promise.all([loadImg(podSrc), loadImg(backSrc), loadImg(frontSrc)]); }
-    catch { box.hidden = true; return; }
-    resize();
-    new ResizeObserver(resize).observe(box);
-    const io = new IntersectionObserver(([e]) => {
-      visibleNow = e.isIntersecting;
-      if (!visibleNow) return;
-      if (!started && e.intersectionRatio > .35) { started = true; pour(); }
-      else if (started && !running && pods.some(p => !p.asleep)) play();
-    }, { threshold: [0, .35] });
-    io.observe(box);
-    // initial empty basket
-    ctx.drawImage(back, 0, BY, 1000, 640); ctx.drawImage(front, 0, BY, 1000, 640);
-    $$('[data-basket-replay]', box.closest('section')).forEach(b => b.addEventListener('click', () => { started = true; running = false; requestAnimationFrame(pour); }));
   });
 
   /* ===================================================================
@@ -342,114 +400,91 @@
   });
 
   /* ===================================================================
-     SCENE E — pour → sort → pack → seal (pinned, scroll-driven)
-     Scroll drives the tools (scoop tilt, sieve shake, fill level, seal
-     press); a light particle stream runs while the scene is on screen.
+     THE JOURNEY OF A SPICE — sticky storytelling. Each stage's text
+     scrolls past while the photograph beside it wipes in from below;
+     the previous one darkens and recedes. A rail with a peppercorn marks
+     progress. Below 1024px each stage carries its own inline photograph.
      =================================================================== */
-  $$('[data-pack]').forEach(async section => {
-    const steps = $$('[data-pstep]', section);
-    if (reduced) {
-      section.classList.add('is-static');
-      section.style.setProperty('--fill', 1);
-      const fill = $('.pk-fill', section); fill.setAttribute('y', 130);
-      section.style.setProperty('--stamp', 1);
-      $('.pk-seal', section).setAttribute('opacity', 1);
-      return;
-    }
-    const stage = $('.pack-scene__stage', section);
-    const canvas = $('canvas', stage), ctx = canvas.getContext('2d');
-    const fill = $('.pk-fill', section), seal = $('.pk-seal', section);
-    const LW = 1000, LH = 800;
-    const SIEVE = { x0: 111, y0: 302, x1: 549, y1: 317 };
-    const sieveY = x => SIEVE.y0 + (x - SIEVE.x0) * (SIEVE.y1 - SIEVE.y0) / (SIEVE.x1 - SIEVE.x0);
-    const FUNNEL = { top: 362, neck: 440, out: 485, cx: 585, half: 70 };
-    let pepper, parts = [], p = 0, on = false, raf = 0, last = 0, fillY = 300;
-    try { pepper = await loadImg(section.dataset.sprite); } catch { return; }
-    const resize = () => { canvas.width = Math.round(stage.clientWidth * DPR); canvas.height = Math.round(stage.clientHeight * DPR); ctx.setTransform(canvas.width / LW, 0, 0, canvas.height / LH, 0, 0); };
-    resize(); new ResizeObserver(resize).observe(stage);
-
-    const phase = () => p < .3 ? 0 : p < .54 ? 1 : p < .8 ? 2 : 3;
+  $$('[data-story]').forEach(body => {
+    const steps = $$('[data-step]', body), frames = $$('[data-frame]', body);
+    const inl = $$('.ss__frame--inline', body);
+    const nOut = $('[data-story-n]', body), kOut = $('[data-story-k]', body);
+    const viewer = $('.ss__viewer', body);
+    const keys = steps.map(s => $('.ss__k', s)?.textContent || '');
+    let active = -1;
+    const setActive = i => {
+      if (i === active) return; active = i;
+      steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
+      if (nOut) nOut.textContent = String(i + 1).padStart(2, '0');
+      if (kOut) kOut.textContent = keys[i];
+    };
+    if (reduced) { steps.forEach(s => s.classList.add('is-active')); frames.forEach(f => f.style.setProperty('--in', 1)); inl.forEach(f => f.style.setProperty('--in', 1)); setActive(0); steps.forEach(s => s.classList.add('is-active')); return; }
     const update = () => {
-      p = pinProgress(section);
-      const ph = phase();
-      steps.forEach((s, i) => s.classList.toggle('is-active', i === ph));
-      const pour = smooth(.02, .14, p) * (1 - smooth(.6, .7, p));
-      section.style.setProperty('--scoop', (-38 * pour).toFixed(2) + 'deg');
-      const fillP = smooth(.42, .8, p);
-      fillY = 300 - fillP * 170;
-      fill.setAttribute('y', fillY.toFixed(1));
-      const press = smooth(.82, .9, p) * (1 - smooth(.93, .97, p));
-      section.style.setProperty('--bars', smooth(.79, .83, p).toFixed(3) * (1 - smooth(.95, .99, p)));
-      section.style.setProperty('--press', press.toFixed(3));
-      seal.setAttribute('opacity', smooth(.88, .91, p).toFixed(2));
-      section.style.setProperty('--fold', (smooth(.8, .88, p) * 6).toFixed(1) + 'px');
-      section.style.setProperty('--stamp', smooth(.92, .97, p).toFixed(3));
-      section.style.setProperty('--lift', (-smooth(.95, 1, p) * 14).toFixed(1) + 'px');
-      section.style.setProperty('--tip', (smooth(.95, 1, p) * -3).toFixed(2) + 'deg');
-    };
-    const emit = dt => {
-      const ph = phase();
-      const pourOn = p > .06 && p < .66;
-      if (pourOn) {
-        const n = Math.round(dt * 70 * (small() ? .6 : 1) + Math.random());
-        for (let i = 0; i < n; i++) parts.push({ k: 'pep', x: 96 + Math.random() * 16, y: 166 + Math.random() * 6, vx: 20 + Math.random() * 40, vy: 40 + Math.random() * 40, st: 'fall', r: 9 + Math.random() * 4, a: Math.random() * 6 });
-      }
-      if (ph === 1 || (p > .28 && p < .6)) {
-        if (Math.random() < dt * 30) parts.push({ k: 'dust', x: 160 + Math.random() * 380, y: sieveY(300) + 18, vx: (Math.random() - .5) * 10, vy: 30, st: 'fall', r: 2 + Math.random() * 2, life: 1 });
-      }
-    };
-    const shake = () => (p > .28 && p < .58) ? Math.sin(performance.now() / 45) * 5 : 0;
-    const simulate = dt => {
-      const G = 1500;
-      const sh = shake();
-      section.style.setProperty('--shake', sh.toFixed(1) + 'px');
-      for (const q of parts) {
-        if (q.k === 'dust') { q.vy += 300 * dt; q.y += q.vy * dt; q.x += q.vx * dt; q.life -= dt * .8; continue; }
-        if (q.st === 'fall') {
-          q.vy += G * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += dt * 4;
-          if (q.x > SIEVE.x0 && q.x < SIEVE.x1 && q.y + q.r > sieveY(q.x) && q.y - q.r < sieveY(q.x) + 20 && q.vy > 0) {
-            q.y = sieveY(q.x) - q.r; q.vy = -q.vy * .18; q.st = Math.abs(q.vy) < 60 ? 'roll' : 'fall'; q.vx = Math.max(q.vx, 40);
-          }
-          // funnel walls guide product to the neck
-          if (q.y > FUNNEL.top && q.y < FUNNEL.out) {
-            const t = clamp((q.y - FUNNEL.top) / (FUNNEL.neck - FUNNEL.top));
-            const half = FUNNEL.half * (1 - t) + 14 * t;
-            if (Math.abs(q.x - FUNNEL.cx) > half - q.r * .5) { q.x = FUNNEL.cx + Math.sign(q.x - FUNNEL.cx) * (half - q.r * .5); q.vx *= -.3; }
-            q.vy = Math.min(q.vy, 420);
-          }
-          if (q.y > 512 && q.x > 480 && q.x < 690) q.dead = true; // absorbed at the pouch mouth
-          if (q.y > LH + 40) q.dead = true;
-        } else if (q.st === 'roll') {
-          q.vx += 300 * dt; q.vx *= .995; q.x += q.vx * dt; q.y = sieveY(q.x) - q.r + Math.sin(q.x * .3) * 1.2; q.a += q.vx * dt / q.r;
-          if (q.x > SIEVE.x1) { q.st = 'fall'; q.vy = 20; q.vx = Math.min(q.vx, 90); }
+      const mid = innerHeight * .55;
+      if (viewer && getComputedStyle(viewer).display !== 'none') {
+        // continuous position: 0 at stage 1 centred, 1 at stage 2 centred ...
+        const centres = steps.map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+        let pos = 0;
+        for (let j = 0; j < centres.length - 1; j++) {
+          if (mid >= centres[j + 1]) pos = j + 1;
+          else if (mid > centres[j]) { pos = j + (mid - centres[j]) / (centres[j + 1] - centres[j]); break; }
         }
+        if (mid < centres[0]) pos = 0;
+        frames.forEach((f, j) => {
+          const inn = j === 0 ? 1 : smooth(j - .62, j - .08, pos);
+          const out = smooth(j + .1, j + .7, pos);
+          f.style.setProperty('--in', inn.toFixed(3));
+          f.style.setProperty('--out', out.toFixed(3));
+        });
+        body.style.setProperty('--sp', (pos / (steps.length - 1)).toFixed(4));
+        setActive(Math.round(pos));
+      } else {
+        inl.forEach(f => {
+          const r = f.getBoundingClientRect();
+          f.style.setProperty('--in', smooth(innerHeight * 1.02, innerHeight * .5, r.top) .toFixed(3));
+        });
       }
-      parts = parts.filter(q => !q.dead && !(q.k === 'dust' && q.life <= 0));
-      if (parts.length > 500) parts.splice(0, parts.length - 500);
     };
-    const draw = () => {
-      ctx.clearRect(0, 0, LW, LH);
-      const sh = shake();
-      for (const q of parts) {
-        if (q.k === 'dust') { ctx.globalAlpha = Math.max(0, q.life) * .6; ctx.fillStyle = '#9c7a4a'; ctx.fillRect(q.x, q.y, q.r, q.r); continue; }
-        ctx.globalAlpha = 1;
-        ctx.save(); ctx.translate(q.x + (q.st === 'roll' ? sh : 0), q.y); ctx.rotate(q.a);
-        ctx.drawImage(pepper, -q.r, -q.r, q.r * 2, q.r * 2); ctx.restore();
-      }
-      ctx.globalAlpha = 1;
-    };
-    const frame = now => {
-      raf = 0; if (!on) return;
-      const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
-      emit(dt); simulate(dt); draw();
-      raf = requestAnimationFrame(frame);
-    };
-    section.addEventListener('scene:in', () => { on = true; last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); });
-    section.addEventListener('scene:out', () => { on = false; });
-    watch(section, update);
+    watch(body, update);
+    body.addEventListener('scene:in', update);
+    addEventListener('resize', update);
     update();
   });
 
+  /* ===================================================================
+     CARDAMOM FEATURE — the macro photograph opens from the right edge and
+     eases out of a slow zoom as the section arrives; drifts on exit.
+     =================================================================== */
+  $$('[data-cfeat]').forEach(sec => {
+    if (reduced) { sec.style.setProperty('--cr', 0); sec.style.setProperty('--cz', 1); return; }
+    const update = () => {
+      const r = sec.getBoundingClientRect(), vh = innerHeight;
+      const enter = smooth(vh * .95, vh * .2, r.top);     // 0 below the fold → 1 once settled
+      sec.style.setProperty('--cr', (1 - enter).toFixed(3));
+      sec.style.setProperty('--cz', enter.toFixed(3));
+      sec.style.setProperty('--cy', ((r.top + r.height / 2 - vh / 2) * -.08).toFixed(1));
+    };
+    watch(sec, update);
+    sec.addEventListener('scene:in', update);
+    update();
+  });
+
+  /* ===================================================================
+     PACKING SEQUENCE — pinned; four photographs (pour → sort → pack →
+     seal) wipe across in turn while the matching step expands.
+     =================================================================== */
+  $$('[data-pack]').forEach(section => {
+    const steps = $$('[data-pstep]', section), frames = $$('[data-pk]', section);
+    const set = i => steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
+    if (reduced) { section.classList.add('is-static'); frames.forEach(f => f.style.setProperty('--in', 1)); set(frames.length - 1); steps.forEach(s => s.classList.add('is-active')); return; }
+    const update = () => {
+      const pos = smooth(.03, .9, pinProgress(section)) * (frames.length - 1);
+      frames.forEach((f, j) => f.style.setProperty('--in', (j === 0 ? 1 : smooth(j - .7, j - .1, pos)).toFixed(3)));
+      set(Math.round(pos));
+    };
+    watch(section, update);
+    update();
+  });
   /* ===================================================================
      SCENE F — a package travels warehouse → inland → port → ocean →
      delivery along an SVG route; stops light up, the port photograph
@@ -489,3 +524,4 @@
     place(0);
   });
 })();
+

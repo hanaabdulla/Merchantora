@@ -91,32 +91,8 @@
     revealEls.forEach(el => { el.classList.add('in'); $$('.bars b', el).forEach(b => { b.style.width = b.dataset.w + '%'; }); });
   }
 
-  /* ---------- hero video: deferred, desktop only, paused off-screen ---------- */
-  const video = $('.hero video[data-src-webm]');
-  if (video) {
-    const conn = navigator.connection || {};
-    const allow = !reduced && !conn.saveData && !/(^|-)2g$/.test(conn.effectiveType || '') && matchMedia('(min-width: 768px)').matches;
-    if (allow) {
-      const start = () => {
-        const add = (src, type) => { const s = document.createElement('source'); s.src = src; s.type = type; video.append(s); };
-        add(video.dataset.srcWebm, 'video/webm');
-        add(video.dataset.srcMp4, 'video/mp4');
-        video.load();
-        video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
-        video.play().catch(() => { /* autoplay blocked: poster image remains */ });
-        const vio = new IntersectionObserver(([e]) => { e.isIntersecting ? video.play().catch(() => {}) : video.pause(); });
-        vio.observe(video);
-        document.addEventListener('visibilitychange', () => document.hidden ? video.pause() : video.play().catch(() => {}));
-      };
-      const idle = window.requestIdleCallback || (fn => setTimeout(fn, 600));
-      if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
-    } else {
-      video.remove();
-    }
-  }
-
-  /* ---------- parallax (subtle, fine pointers only) ---------- */
-  if (!reduced && finePointer) {
+  /* ---------- parallax (subtle; transforms only) ---------- */
+  if (!reduced) {
     const items = $$('[data-parallax]');
     if (items.length) {
       scrollFns.push(() => {
@@ -129,71 +105,26 @@
         });
       });
     }
-  }
-
-  /* ---------- product journey: pinned horizontal story on large screens ---------- */
-  const journey = $('.journey');
-  if (journey) {
-    const track = $('.journey__track', journey);
-    const stages = $$('.stage', journey);
-    const dots = $$('.journey__dot', journey);
-    const bar = $('.journey__progress', journey);
-    const pin = $('.journey__pin', journey);
-    const mq = matchMedia('(min-width: 1024px) and (min-height: 620px)');
-    let pinned = false, maxX = 0, active = -1;
-
-    const setActive = i => {
-      if (i === active) return;
-      active = i;
-      stages.forEach((s, k) => s.classList.toggle('is-active', k === i));
-      dots.forEach((d, k) => {
-        d.classList.toggle('is-active', k === i);
-        d.classList.toggle('is-done', k < i);
-        d.setAttribute('aria-current', k === i ? 'step' : 'false');
+    // real spice cutouts drift and turn by depth as their section passes
+    const floats = $$('[data-floats] .float').map(el => ({ el, box: el.parentElement, d: parseFloat(el.dataset.depth || 1), s: parseFloat(el.style.getPropertyValue('--x')) > 50 ? 1 : -1 }));
+    const solos = $$('[data-solo]');
+    if (floats.length || solos.length) {
+      scrollFns.push(() => {
+        const vh = innerHeight;
+        floats.forEach(f => {
+          const r = f.box.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > vh + 200) return;
+          const p = (r.top + r.height / 2 - vh / 2) / vh;
+          f.el.style.setProperty('--fy', (p * f.d * 120).toFixed(1) + 'px');
+          f.el.style.setProperty('--fr', (p * f.d * f.s * 40).toFixed(1) + 'deg');
+        });
+        solos.forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > vh) return;
+          el.style.setProperty('--sr', (((r.top + r.height / 2) / vh - .5) * 50).toFixed(1) + 'deg');
+        });
       });
-      const d = dots[i];
-      if (d) d.parentElement.scrollTo({ left: d.offsetLeft - 40, behavior: reduced ? 'auto' : 'smooth' });
-    };
-    const measure = () => {
-      pinned = mq.matches && !reduced;
-      journey.classList.toggle('is-pinned', pinned);
-      track.style.transform = '';
-      if (pinned) {
-        maxX = Math.max(0, track.scrollWidth - track.parentElement.clientWidth + 40);
-        journey.style.setProperty('--pin-h', `${innerHeight + maxX * 1.1}px`);
-      }
-      update();
-    };
-    const update = () => {
-      if (pinned) {
-        const r = pin.getBoundingClientRect();
-        const total = r.height - innerHeight;
-        const p = Math.min(1, Math.max(0, -r.top / (total || 1)));
-        track.style.transform = `translate3d(${(-p * maxX).toFixed(1)}px,0,0)`;
-        bar.style.setProperty('--p', p.toFixed(4));
-        setActive(Math.min(stages.length - 1, Math.round(p * (stages.length - 1))));
-      } else {
-        // stacked: active = stage closest to the viewport centre
-        let best = 0, bestD = Infinity;
-        stages.forEach((s, i) => { const r = s.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < bestD) { bestD = d; best = i; } });
-        setActive(best);
-      }
-    };
-    dots.forEach((d, i) => d.addEventListener('click', () => {
-      let y;
-      if (pinned) {
-        const r = pin.getBoundingClientRect();
-        y = scrollY + r.top + (i / (stages.length - 1)) * (r.height - innerHeight);
-      } else {
-        y = scrollY + stages[i].getBoundingClientRect().top - 150;
-      }
-      scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
-    }));
-    mq.addEventListener('change', measure);
-    addEventListener('resize', measure, { passive: true });
-    addEventListener('load', measure, { once: true });
-    scrollFns.push(update);
-    measure();
+    }
   }
 
   /* ---------- quality accordion (one open at a time) ---------- */

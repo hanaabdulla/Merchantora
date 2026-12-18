@@ -31,7 +31,7 @@ export const regions = ['Kerala', 'India', 'Vietnam', 'Indonesia', 'Sri Lanka'];
 export const products = [
   {
     slug: 'black-pepper', name: 'Black Pepper', tagline: 'Bold flavour. Global demand.',
-    origin: 'Kerala, India', category: 'berries-fruits', img: 'pepper-bowl', heroImg: 'harvest-vine',
+    origin: 'Kerala, India', category: 'berries-fruits', img: 'p-black-pepper',
     botanical: 'Piper nigrum', part: 'Dried berries of a flowering vine',
     // From the original products page:
     summary: 'Whole and processed pepper sourced from Kerala and other established origins, with grade and specification aligned to buyer requirements.',
@@ -42,7 +42,7 @@ export const products = [
   },
   {
     slug: 'cardamom', name: 'Cardamom', tagline: 'Aromatic and versatile.',
-    origin: 'Kerala, India', category: 'seeds-pods', img: 'cardamom', heroImg: 'cardamom-hills',
+    origin: 'Kerala, India', category: 'seeds-pods', img: 'p-cardamom',
     botanical: 'Elettaria cardamomum', part: 'Dried green seed pods',
     summary: 'Green cardamom selected around pod quality, colour, aroma, size and seasonality.',
     about: 'Green cardamom is the dried seed pod of Elettaria cardamomum, a perennial of the ginger family native to the forests of the Western Ghats in southern India. Pod colour, size and aroma are central to how it is graded and traded.',
@@ -52,7 +52,7 @@ export const products = [
   },
   {
     slug: 'cassia', name: 'Cassia', tagline: 'Rich aroma and value.',
-    origin: 'Indonesia, Vietnam', category: 'bark-rhizome', img: 'cassia',
+    origin: 'Indonesia, Vietnam', category: 'bark-rhizome', img: 'p-cassia',
     botanical: 'Cinnamomum cassia', part: 'Dried inner bark',
     about: 'Cassia is the dried bark of evergreen Cinnamomum trees. As it dries, the bark curls into firm quills with a warm, robust aroma. It is widely traded as a cinnamon-type spice.',
     uses: ['Bakery and confectionery', 'Spice blends', 'Beverages', 'Savoury sauces and marinades'],
@@ -60,7 +60,7 @@ export const products = [
   },
   {
     slug: 'star-anise', name: 'Star Anise', tagline: 'Distinctive flavour profile.',
-    origin: 'Vietnam', category: 'berries-fruits', img: 'star-anise',
+    origin: 'Vietnam', category: 'berries-fruits', img: 'p-star-anise',
     botanical: 'Illicium verum', part: 'Dried star-shaped fruit',
     about: 'Star anise is the dried, star-shaped fruit of Illicium verum, an evergreen tree. Each point of the star holds a single seed, and the whole fruit carries a sweet, liquorice-like aroma.',
     uses: ['Spice blends', 'Broths and stocks', 'Teas and beverages', 'Confectionery'],
@@ -68,7 +68,7 @@ export const products = [
   },
   {
     slug: 'nutmeg-mace', name: 'Nutmeg & Mace', tagline: 'Premium quality.',
-    origin: 'Indonesia, Kerala', category: 'seeds-pods', img: 'nutmeg-mace',
+    origin: 'Indonesia, Kerala', category: 'seeds-pods', img: 'p-nutmeg-mace',
     botanical: 'Myristica fragrans', part: 'Seed (nutmeg) and its aril (mace)',
     about: 'Nutmeg and mace come from the same fruit of the Myristica fragrans tree: nutmeg is the seed, and mace is the lacy red aril that wraps around it. They are dried separately and traded as two distinct spices.',
     uses: ['Bakery and desserts', 'Processed meats', 'Sauces and dairy', 'Spice blends'],
@@ -76,7 +76,7 @@ export const products = [
   },
   {
     slug: 'cloves', name: 'Cloves', tagline: 'Intense, sweet and warming.',
-    origin: 'Indonesia, Sri Lanka', category: 'buds', img: 'cloves',
+    origin: 'Indonesia, Sri Lanka', category: 'buds', img: 'p-cloves',
     botanical: 'Syzygium aromaticum', part: 'Dried unopened flower buds',
     about: 'Cloves are the unopened flower buds of Syzygium aromaticum, picked before they bloom and dried until they turn a deep reddish brown. Their aroma is intense, sweet and warming.',
     uses: ['Spice blends', 'Bakery', 'Meat marinades', 'Beverages'],
@@ -84,7 +84,7 @@ export const products = [
   },
   {
     slug: 'dry-ginger', name: 'Dry Ginger', tagline: 'Sharp, earthy and clean.',
-    origin: 'Kerala, India', category: 'bark-rhizome', img: 'dry-ginger',
+    origin: 'Kerala, India', category: 'bark-rhizome', img: 'p-dry-ginger',
     botanical: 'Zingiber officinale', part: 'Dried rhizome',
     about: 'Dry ginger is the rhizome of Zingiber officinale, cleaned and dried. It keeps the root’s sharp, earthy warmth and is milled into ginger powder or used whole.',
     uses: ['Ginger powder', 'Teas and beverages', 'Bakery', 'Spice blends'],
@@ -92,7 +92,7 @@ export const products = [
   },
   {
     slug: 'red-chilli', name: 'Red Chilli', tagline: 'Colour and heat by grade.',
-    origin: 'India', category: 'berries-fruits', img: 'red-chilli',
+    origin: 'India', category: 'berries-fruits', img: 'p-red-chilli',
     botanical: 'Capsicum annuum', part: 'Dried whole pods',
     about: 'Dried red chillies are the ripe fruit pods of Capsicum plants, sun- or air-dried whole. Colour and pungency vary by variety, which is why chilli is usually specified by both.',
     uses: ['Chilli powder and flakes', 'Sauces', 'Snack seasonings', 'Spice blends'],
@@ -100,7 +100,7 @@ export const products = [
   },
   {
     slug: 'cumin', name: 'Cumin', tagline: 'Earthy, nutty seed.',
-    origin: 'India', category: 'seeds-pods', img: 'cumin',
+    origin: 'India', category: 'seeds-pods', img: 'p-cumin',
     botanical: 'Cuminum cyminum', part: 'Dried seeds',
     about: 'Cumin is the dried seed of Cuminum cyminum, a small flowering herb of the parsley family. Its earthy, nutty aroma is fundamental to curry powders and spice blends worldwide.',
     uses: ['Curry powders and spice blends', 'Savoury seasonings', 'Ready meals', 'Food service'],
@@ -108,7 +108,7 @@ export const products = [
   },
   {
     slug: 'coriander', name: 'Coriander', tagline: 'Citrusy, mild and versatile.',
-    origin: 'India', category: 'seeds-pods', img: 'coriander',
+    origin: 'India', category: 'seeds-pods', img: 'p-coriander',
     botanical: 'Coriandrum sativum', part: 'Dried seeds',
     about: 'Coriander seed is the dried fruit of Coriandrum sativum. Unlike the fresh leaf, the seed has a mild, citrusy warmth that rounds out spice blends.',
     uses: ['Curry powders', 'Pickling', 'Sausage and meat seasonings', 'Spice blends'],
@@ -124,23 +124,18 @@ export const commercial = [
 ];
 
 // Image metadata (intrinsic size + generated widths) so every <img> gets
-// width/height (no layout shift) and an accurate srcset.
+// width/height (no layout shift) and an accurate srcset. Photos built by
+// scripts/images.mjs record their sizes in source-images/photo-sizes.json.
+import { readFileSync } from 'node:fs';
+const built = JSON.parse(readFileSync(new URL('../source-images/photo-sizes.json', import.meta.url), 'utf8'));
 export const images = {
+  ...built,
+  // earlier photography that still meets the brief (sources not in source-images/)
   'harvest-vine': { w: 914, h: 882, widths: [480, 900] },
-  'spice-still': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
-  'pepper-bowl': { w: 424, h: 224, widths: [424, 848] },
-  cardamom: { w: 424, h: 224, widths: [424, 848] },
-  cassia: { w: 424, h: 224, widths: [424, 848] },
-  'star-anise': { w: 424, h: 224, widths: [424, 848] },
-  'nutmeg-mace': { w: 424, h: 224, widths: [424, 848] },
-  cloves: { w: 600, h: 600, widths: [600] },
-  'dry-ginger': { w: 600, h: 600, widths: [600] },
-  'red-chilli': { w: 507, h: 497, widths: [507] },
-  cumin: { w: 900, h: 900, widths: [480, 900] },
-  coriander: { w: 600, h: 600, widths: [600] },
   'cardamom-hills': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
   'pepper-plantation': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
   port: { w: 1400, h: 1960, widths: [480, 900, 1400] },
-  'ginger-still': { w: 1536, h: 1024, widths: [640, 1024, 1536] },
-  'pepper-hand': { w: 1672, h: 941, widths: [640, 1024, 1672] },
 };
+
+// Real-photo spice cutouts (assets/img/spices/<name>-<n>.webp), long axis horizontal.
+export const spices = JSON.parse(readFileSync(new URL('../source-images/sprite-sizes.json', import.meta.url), 'utf8'));
