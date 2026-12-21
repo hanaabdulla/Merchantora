@@ -16,11 +16,12 @@ import { writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { company, products, categories, commercial, images, spices } from './data.mjs';
+import { hero, heroPreload, journey, collection, placeholderReport } from './cinema.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(OUT, 'dist');
 const written = [];
-const V = '20261218'; // asset version for cache busting
+const V = '20261221'; // asset version for cache busting
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const bySlug = Object.fromEntries(products.map(p => [p.slug, p]));
 const catLabel = Object.fromEntries(categories.map(c => [c.id, c.label]));
@@ -79,16 +80,16 @@ function footer(r) {
         <p>${company.tagline}</p>
         <p style="margin-top:14px">${company.city}<br><a href="mailto:${company.email}">${company.email}</a><br><a href="https://wa.me/${company.whatsapp}" rel="noopener">WhatsApp ${company.whatsappDisplay}</a></p>
       </div>
-      <div><h4>Products</h4><ul class="footer__cols">${products.map(p => `<li><a href="${r}products/${p.slug}.html">${p.name}</a></li>`).join('')}<li><a href="${r}products.html">All products →</a></li></ul></div>
-      <div><h4>Explore</h4><ul><li><a href="${r}sourcing.html">Sourcing</a></li><li><a href="${r}quality.html">Quality</a></li><li><a href="${r}export.html">Markets &amp; Export</a></li><li><a href="${r}private-label.html">Private Label</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="${r}about.html">About</a></li><li><a href="${r}insights.html">Insights</a></li><li><a href="${r}contact.html">Contact</a></li></ul></div>
+      <div><h3>Products</h3><ul class="footer__cols">${products.map(p => `<li><a href="${r}products/${p.slug}.html">${p.name}</a></li>`).join('')}<li><a href="${r}products.html">All products →</a></li></ul></div>
+      <div><h3>Explore</h3><ul><li><a href="${r}sourcing.html">Sourcing</a></li><li><a href="${r}quality.html">Quality</a></li><li><a href="${r}export.html">Markets &amp; Export</a></li><li><a href="${r}private-label.html">Private Label</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="${r}about.html">About</a></li><li><a href="${r}insights.html">Insights</a></li><li><a href="${r}contact.html">Contact</a></li></ul></div>
     </div>
     <div class="footer__base"><span>© 2026 Merchantora. All rights reserved.</span><span>${company.city}</span></div>
   </div>
 </footer>`;
 }
 
-function page({ path, title, description, body, current = '', light = false, scenes = false, preload = '', jsonld = null }) {
+function page({ path, title, description, body, current = '', light = false, scenes = false, preload = '', css = '', jsonld = null }) {
   const depth = path.split('/').length - 1;
   // 404 is served at arbitrary URLs, so it needs root-absolute asset paths.
   const r = path === '404.html' ? '/' : '../'.repeat(depth);
@@ -100,7 +101,7 @@ function page({ path, title, description, body, current = '', light = false, sce
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#1a1915">
+<meta name="theme-color" content="#120a06">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Merchantora">
 <meta property="og:title" content="${esc(title)}">
@@ -109,10 +110,8 @@ function page({ path, title, description, body, current = '', light = false, sce
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="${r}assets/img/favicon.png">
 <link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 ${preload}<link rel="stylesheet" href="${r}assets/css/site.css?v=${V}">
-<script src="${r}assets/js/site.js?v=${V}" defer></script>
+${css}<script src="${r}assets/js/site.js?v=${V}" defer></script>
 ${scenes ? `<script src="${r}assets/js/scenes.js?v=${V}" defer></script>\n` : ''}${ld}
 </head>
 <body data-root="${r}">
@@ -147,9 +146,9 @@ const cta = (r, { title = 'Tell us<br>what you’re looking for.', text = 'From 
 
 const pcard = (r, p, i, { vt = true } = {}) => {
   const regions = p.origin.split(',').map(s => s.trim());
-  return `<a class="pcard" href="${r}products/${p.slug}.html" data-category="${p.category}" data-regions="${esc(regions.join('|'))}" data-search="${esc((p.name + ' ' + p.tagline + ' ' + p.origin + ' ' + p.botanical).toLowerCase())}">
+  return `<a class="pcard" href="${r}products/${p.slug}.html" data-category="${p.category}" data-regions="${company.originsConfirmed ? esc(regions.join('|')) : ''}" data-search="${esc((p.name + ' ' + p.tagline + ' ' + (company.originsConfirmed ? p.origin : '') + ' ' + p.botanical).toLowerCase())}">
   <div class="pcard__media"${vt ? ` style="view-transition-name:p-${p.slug}"` : ''}>${img(r, 'b-' + p.slug, `${p.name}, whole, in a stoneware bowl`, { sizes: '(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px' })}</div>
-  <div class="pcard__body"><h3>${p.name}</h3><span class="pcard__origin">${esc(p.origin)}</span><p>${p.tagline}</p></div>
+  <div class="pcard__body"><h3>${p.name}</h3>${company.originsConfirmed ? `<span class="pcard__origin">${esc(p.origin)}</span>` : ''}<p>${p.tagline}</p></div>
 </a>`;
 };
 
@@ -158,7 +157,7 @@ const filterBar = (withSearch, withRegions) => {
   let html = `<div class="filters" role="group" aria-label="Filter products">
   <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>${products.length}</sup></button>
   ${categories.map(c => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="false">${c.label} <sup>${counts[c.id]}</sup></button>`).join('')}`;
-  if (withRegions) html += `<span class="filters__sep" aria-hidden="true"></span>${['Kerala', 'India', 'Vietnam', 'Indonesia', 'Sri Lanka'].map(o => `<button class="chip" type="button" data-filter="${o}" aria-pressed="false">${o}</button>`).join('')}`;
+  if (withRegions && company.originsConfirmed) html += `<span class="filters__sep" aria-hidden="true"></span>${['Kerala', 'India', 'Vietnam', 'Indonesia', 'Sri Lanka'].map(o => `<button class="chip" type="button" data-filter="${o}" aria-pressed="false">${o}</button>`).join('')}`;
   if (withSearch) html += `<label class="search"><span class="sr-only">Search products</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="product-search" type="search" placeholder="Search spices" autocomplete="off"></label>`;
   return html + '</div>';
 };
@@ -197,9 +196,9 @@ const phero = (r, { variant = 'full', eyebrow, title, text, image, alt, crumbs =
 const marketsMap = (k = '') => `<div class="map rv" style="--d:.15s"><svg viewBox="0 0 1000 500" role="img" aria-label="Map connecting India with the Middle East, Europe, Asia and the Americas">
 <defs><pattern id="dt${k}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(245,239,227,.28)"/></pattern><clipPath id="lc${k}"><polygon points="33,66 111,55 236,50 277,61 327,88 347,116 305,133 288,152 275,180 250,169 230,177 230,194 255,205 269,222 283,227 263,222 236,205 208,194 188,166 175,161 155,133 138,97 83,83 41,83"/><polygon points="283,227 333,222 361,250 402,266 388,311 338,347 319,375 305,402 291,383 300,333 305,300 275,263"/><polygon points="452,208 452,191 472,166 486,150 527,147 588,163 619,216 641,216 611,263 611,291 591,325 555,347 533,300 525,252 522,236 477,238"/><polygon points="472,150 500,144 527,127 538,138 555,144 577,150 600,150 597,172 622,216 644,205 661,188 658,177 686,180 702,200 713,227 722,211 755,188 772,216 777,244 794,222 800,200 833,188 838,166 861,152 888,125 944,88 1000,69 972,58 888,50 777,36 694,47 611,61 555,55 513,77 527,91 513,105 494,116 475,130"/><polygon points="816,311 838,300 877,283 894,280 905,302 925,325 916,352 888,355 861,338 819,344"/><polygon points="347,83 375,83 444,55 444,22 333,22 305,36"/></clipPath></defs>
 <rect width="1000" height="500" fill="url(#dt${k})" clip-path="url(#lc${k})"/>
-<g fill="none" stroke="#c39b62" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
+<g fill="none" stroke="#e9ad55" stroke-width="1.6"><path class="flow" d="M711 222Q690 160 639 181"/><path class="flow" d="M711 222Q640 110 528 111"/><path class="flow" d="M711 222Q760 190 792 222"/><path class="flow" d="M711 222Q500 330 300 230"/></g>
 <g font-family="Hanken Grotesk,sans-serif" font-size="17" fill="#f5efe3">
-<circle class="node" cx="711" cy="222" r="7" fill="#c39b62"/><circle cx="711" cy="222" r="6" fill="#c39b62"/><text x="722" y="248">India</text>
+<circle class="node" cx="711" cy="222" r="7" fill="#e9ad55"/><circle cx="711" cy="222" r="6" fill="#e9ad55"/><text x="722" y="248">India</text>
 <circle cx="639" cy="181" r="5" fill="#f5efe3"/><text x="560" y="168">Middle East</text><circle cx="528" cy="111" r="5" fill="#f5efe3"/><text x="540" y="104">Europe</text>
 <circle cx="792" cy="222" r="5" fill="#f5efe3"/><text x="804" y="228">Asia</text><circle cx="300" cy="230" r="5" fill="#f5efe3"/><text x="248" y="258">Americas</text></g></svg></div>`;
 
@@ -221,8 +220,8 @@ const cardamomFeature = (r, { home = false } = {}) => `
 </section>`;
 
 /* ------------------------------------------------------------------- HOME */
-/* Six sections, one narrative: origin (hero) -> products -> sourcing & quality ->
-   buyers -> enquiry -> footer. One photograph per purpose; no image repeats. */
+/* One narrative: spice (hero) -> where spices grow (journey) -> products -> approach ->
+   buyers -> enquiry -> footer. The first three scenes live in scripts/cinema.mjs. One photograph per purpose; no image repeats. */
 const serve = [
   ['Importers & Distributors', 'Whole spices sourced to an agreed specification for distribution in destination markets.'],
   ['Food Manufacturers', 'Consistent ingredient supply for seasonings, sauces, snacks, ready meals and processed foods.'],
@@ -230,38 +229,22 @@ const serve = [
   ['Private Label & Ingredient Businesses', 'Products and packing formats coordinated around your brand and specification.'],
 ];
 const approach = [
-  ['Intelligent Sourcing', 'We work across trusted origins and supplier networks to identify products and supply options aligned with buyer requirements.'],
-  ['Quality Assurance', 'Products are evaluated against agreed specifications through sampling, inspection and appropriate quality verification.'],
+  ['Intelligent Sourcing', 'We identify products and supply options aligned with buyer requirements.'],
+  ['Quality Assurance', 'We work from an agreed specification, so sampling, inspection and quality checks can be settled before an order is confirmed.'],
   ['Supply Coordination', 'We coordinate processing, packaging, documentation and shipment requirements with relevant partners.'],
 ];
 
 page({
   path: 'index.html', current: '',
-  title: 'Merchantora | Premium spice sourcing, from Kerala to global markets',
-  description: 'Merchantora connects trusted spice origins with food businesses worldwide through specification-led sourcing, quality assurance and dependable supply coordination.',
-  preload: `<link rel="preload" as="image" href="assets/img/hero-origin-1024.webp" imagesrcset="assets/img/hero-origin-640.webp 640w, assets/img/hero-origin-1024.webp 1024w, assets/img/hero-origin-1672.webp 1672w" imagesizes="(orientation: portrait) 180vh, 100vw" type="image/webp" fetchpriority="high">\n`,
+  title: 'Merchantora | Premium spice sourcing, Kochi, Kerala',
+  description: 'Merchantora is a spice sourcing and trading business in Kochi, Kerala. Explore ten whole spices, discover where they grow and send an enquiry.',
+  preload: heroPreload,
+  css: `<link rel="stylesheet" href="assets/css/cinema.css?v=${V}">\n`,
   jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: 'Merchantora', email: company.email, telephone: '+' + company.whatsapp, address: { '@type': 'PostalAddress', addressLocality: 'Kochi', addressRegion: 'Kerala', addressCountry: 'IN' }, description: company.tagline },
   body: r => `
-<section class="hero on-dark" aria-labelledby="hero-h">
-  <div class="hero__photo">${img(r, 'hero-origin', 'Black pepper on the vine and a scoop of peppercorns beside a bowl of green cardamom, with the Kerala hills and a port beyond', { sizes: '(orientation: portrait) 180vh, 100vw', eager: true })}</div>
-  <div class="wrap hero__inner">
-    <p class="hero__place">Kochi, Kerala · India</p>
-    <h1 id="hero-h">From Origin to <em>Opportunity.</em></h1>
-    <p class="hero__tag">${company.tagline}</p>
-    <p class="hero__text">Connecting trusted spice origins with food businesses worldwide through specification-led sourcing, quality assurance and dependable supply coordination.</p>
-    <div class="hero__ctas"><a class="btn btn--gold" href="products.html">Explore Our Products ${arrow}</a><a class="btn btn--ghost" href="contact.html">Start an Enquiry</a></div>
-  </div>
-</section>
-
-<section class="hsec bg-ivory" id="products" aria-labelledby="products-h">
-  <div class="wrap">
-    <div class="shead">
-      <div><span class="eyebrow">Product portfolio</span><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div>
-      <div><p>Carefully sourced whole spices selected for quality, consistency and commercial requirements.</p><a class="link" href="products.html">View all products ${arrow}</a></div>
-    </div>
-    <div class="pgrid pgrid--5">${products.map((p, i) => pcard(r, p, i)).join('')}</div>
-  </div>
-</section>
+${hero({ arrow })}
+${journey()}
+${collection({ products, r, pcard, arrow })}
 
 <section class="hsec bg-cream" id="approach" aria-labelledby="approach-h">
   <div class="wrap">
@@ -269,7 +252,7 @@ page({
       <div><span class="eyebrow">The Merchantora approach</span><h2 id="approach-h">Closer to origin. <em class="accent">More confidence in every shipment.</em></h2></div>
       <div><p>Merchantora sits between spice origins and the food businesses that rely on them, working across growers, processors, exporters and buyers from its base in Kochi, Kerala.</p></div>
     </div>
-    <figure class="approach__photo">${img(r, 'kerala-harvest', 'A grower in the Kerala highlands carrying a basket of freshly picked cardamom and green pepper', { sizes: '(max-width:1440px) 100vw, 1380px', attrs: 'style="object-position:60% 45%"' })}<figcaption>Kerala, India: a key origin for black pepper and cardamom.</figcaption></figure>
+    <figure class="approach__photo">${img(r, 'kerala-harvest', 'A grower in the Kerala highlands carrying a basket of freshly picked cardamom and green pepper', { sizes: '(max-width:1440px) 100vw, 1380px', attrs: 'style="object-position:60% 45%"' })}<figcaption>Representative image</figcaption></figure>
     <ol class="stages">${approach.map(([t, d], i) => `<li><span class="stages__n">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
   </div>
 </section>
@@ -305,13 +288,12 @@ ${phero(r, { variant: 'band', eyebrow: 'Products', title: 'Ingredients <em class
     <p class="results" data-results aria-live="polite"></p>
     <div class="pgrid" data-filter-grid data-sync-url>${products.map((p, i) => pcard(r, p, i)).join('')}</div>
     <div class="empty" data-empty><h3>No spices match that search.</h3><p class="muted" style="margin:10px 0 18px">Try another name, or tell us what you’re looking for. A broader origin-led portfolio can be developed around buyer specifications.</p><button class="btn btn--sm" type="button" data-reset>Clear filters</button></div>
-    <p class="note" style="margin-top:26px">Origins shown are indicative and confirmed per order.</p>
   </div>
 </section>
 <section class="section bg-cream" aria-labelledby="custom-h">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">Beyond the list</span><h2 id="custom-h" data-split>Other spices &amp; <em class="accent">custom specifications.</em></h2></div></div>
-    ${features([['Black Pepper', 'Whole and processed pepper sourced from Kerala and other established origins, with grade and specification aligned to buyer requirements.'], ['Cardamom', 'Green cardamom selected around pod quality, colour, aroma, size and seasonality.'], ['Other Spices', 'A broader origin-led portfolio can be developed around buyer specifications and supply requirements.'], ['Custom Specifications', 'Grade, moisture, cleanliness, packing, documentation and shipment requirements can be aligned before supply.']])}
+    ${features([['Black Pepper', 'Whole and processed pepper, with grade and specification aligned to buyer requirements.'], ['Cardamom', 'Green cardamom selected around pod quality, colour, aroma, size and seasonality.'], ['Other Spices', 'A broader origin-led portfolio can be developed around buyer specifications and supply requirements.'], ['Custom Specifications', 'Grade, moisture, cleanliness, packing, documentation and shipment requirements can be aligned before supply.']])}
   </div>
 </section>
 <section class="section bg-ivory" aria-labelledby="how-h">
@@ -332,7 +314,7 @@ products.forEach((p, idx) => {
   page({
     path: `products/${p.slug}.html`, current: 'products.html', light: false, scenes: true,
     title: `${p.name} | Merchantora`,
-    description: `${p.name} (${p.botanical}) from ${p.origin}. ${p.tagline} Grades to buyer specification; packing on request. Enquire with Merchantora.`,
+    description: `${p.name} (${p.botanical})${company.originsConfirmed ? ` from ${p.origin}` : ''}. ${p.tagline} Grades to buyer specification; packing on request. Enquire with Merchantora.`,
     jsonld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: '../index.html' }, { '@type': 'ListItem', position: 2, name: 'Products', item: '../products.html' }, { '@type': 'ListItem', position: 3, name: p.name }] },
     body: r => `
 <section class="pd-hero on-dark" style="--accent:${p.accent}">
@@ -340,7 +322,7 @@ products.forEach((p, idx) => {
   <div class="pd-hero__shade" aria-hidden="true"></div>
   <div class="wrap pd-hero__body">
     <ol class="crumbs"><li><a href="${r}index.html">Home</a></li><li><a href="${r}products.html">Products</a></li><li aria-current="page">${p.name}</li></ol>
-    <span class="eyebrow">${catLabel[p.category]} · ${esc(p.origin)}</span>
+    <span class="eyebrow">${catLabel[p.category]}${company.originsConfirmed ? ` · ${esc(p.origin)}` : ''}</span>
     <h1 data-split>${p.name}</h1>
     <p class="pd-hero__latin">${p.botanical} — ${p.part.toLowerCase()}</p>
     <p class="pd-hero__tag rv">${p.tagline}</p>
@@ -355,7 +337,7 @@ products.forEach((p, idx) => {
 
 <section class="section--tight bg-cream" aria-label="Key facts">
   <div class="wrap"><dl class="facts rv">
-    <div><dt>Origin</dt><dd>${esc(p.origin)}</dd></div>
+    ${company.originsConfirmed ? `<div><dt>Origin</dt><dd>${esc(p.origin)}</dd></div>` : ''}
     <div><dt>Form</dt><dd>${p.forms || p.part}</dd></div>
     <div><dt>Grade</dt><dd>To buyer specification</dd></div>
     <div><dt>Packing</dt><dd>On request</dd></div>
@@ -383,7 +365,7 @@ ${p.slug === 'cardamom' ? cardamomFeature(r) : ''}
       <table class="specs rv">
         <tr><th scope="row">Botanical name</th><td><i>${p.botanical}</i></td></tr>
         <tr><th scope="row">Part used</th><td>${p.part}</td></tr>
-        <tr><th scope="row">Origin</th><td>${esc(p.origin)} <em>(indicative, confirmed per order)</em></td></tr>
+        ${company.originsConfirmed ? `<tr><th scope="row">Origin</th><td>${esc(p.origin)}</td></tr>` : ''}
         ${commercial.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}
         <tr><th scope="row">Varieties &amp; grades</th><td>Agreed against your specification. <a class="link" href="${r}contact.html?product=${p.slug}">Share your requirement</a></td></tr>
       </table>
@@ -492,8 +474,8 @@ const exportScene = (r) => `
         <path d="M640 0 H1200 V520 H560 C 600 420, 590 300, 620 220 C 640 160, 610 60, 640 0 Z" fill="url(#sea)" opacity=".75"/>
         <g fill="none" stroke="rgba(245,239,227,.08)">${Array.from({ length: 8 }, (_, i) => `<path d="M${700 + i * 60} 0 C ${680 + i * 60} 200, ${720 + i * 60} 340, ${700 + i * 60} 520"/>`).join('')}</g>
         <path id="ship-route" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="rgba(245,239,227,.22)" stroke-width="2" stroke-dasharray="4 10"/>
-        <path class="ship-scene__trail" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="#c39b62" stroke-width="3" stroke-linecap="round"/>
-        ${[[90, 400, 'Warehouse'], [330, 300, 'Inland'], [560, 260, 'Port'], [860, 150, 'Ocean'], [1120, 170, 'Delivery']].map(([x, y, t], i) => `<g class="ship-stop" data-stop="${i}" transform="translate(${x} ${y})"><circle r="26" fill="#1a1915" stroke="rgba(245,239,227,.35)" stroke-width="1.5"/><circle class="ship-stop__ring" r="26" fill="none" stroke="#c39b62" stroke-width="2"/><g class="ship-stop__icon" fill="none" stroke="#f5efe3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${[
+        <path class="ship-scene__trail" d="M90 400 C 200 400, 230 300, 330 300 S 470 330, 560 260 S 700 120, 860 150 S 1040 250, 1120 170" fill="none" stroke="#e9ad55" stroke-width="3" stroke-linecap="round"/>
+        ${[[90, 400, 'Warehouse'], [330, 300, 'Inland'], [560, 260, 'Port'], [860, 150, 'Ocean'], [1120, 170, 'Delivery']].map(([x, y, t], i) => `<g class="ship-stop" data-stop="${i}" transform="translate(${x} ${y})"><circle r="26" fill="#1a1915" stroke="rgba(245,239,227,.35)" stroke-width="1.5"/><circle class="ship-stop__ring" r="26" fill="none" stroke="#e9ad55" stroke-width="2"/><g class="ship-stop__icon" fill="none" stroke="#f5efe3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${[
           '<path d="M-12 10 V-4 L0 -12 L12 -4 V10 Z M-5 10 V2 H5 V10"/>',
           '<path d="M-14 6 V-6 H4 V6 M4 -2 H10 L14 2 V6 H-14"/><circle cx="-8" cy="8" r="3"/><circle cx="8" cy="8" r="3"/>',
           '<path d="M-12 10 H12 M-8 10 V-10 M-8 -10 H8 M4 -10 V-2 M0 -2 H8 V4 H0 Z"/>',
@@ -501,7 +483,7 @@ const exportScene = (r) => `
           '<path d="M-10 -2 L0 -10 L10 -2 V10 H-10 Z M-4 10 V2 H4 V10"/>'][i]}</g><text y="50" text-anchor="middle" fill="#f5efe3" font-family="Hanken Grotesk" font-size="15">${t}</text></g>`).join('')}
         <g class="ship-scene__pkg"><g class="ship-scene__pkg-inner">
           <rect x="-22" y="-18" width="44" height="34" rx="3" fill="#c98f55"/><rect x="-22" y="-18" width="44" height="9" rx="2" fill="#dba872"/>
-          <rect x="-4" y="-18" width="8" height="34" fill="#23211c" opacity=".85"/><text x="0" y="12" text-anchor="middle" font-family="Fraunces" font-size="8" fill="#23211c">M</text>
+          <rect x="-4" y="-18" width="8" height="34" fill="#23211c" opacity=".85"/><text x="0" y="12" text-anchor="middle" font-family="Marcellus" font-size="8" fill="#23211c">M</text>
         </g></g>
       </svg>
     </div>
@@ -703,7 +685,7 @@ page({
 /* 404 */
 page({
   path: '404.html', title: 'Page not found | Merchantora', description: 'This page could not be found.',
-  body: r => `<section class="nf"><div><span class="eyebrow">404</span><h1>Lost at sea.</h1><p class="lead" style="margin:20px auto 32px;color:var(--on-dark-2)">The page you’re looking for doesn’t exist or has moved.</p><div class="cta__row"><a class="btn btn--gold" href="${r}index.html">Back to home ${arrow}</a><a class="btn btn--ghost" href="${r}products.html">Browse products</a></div></div></section>`,
+  body: r => `<section class="nf on-dark"><div><span class="eyebrow">404</span><h1>Lost at sea.</h1><p class="lead" style="margin:20px auto 32px;color:var(--on-dark-2)">The page you’re looking for doesn’t exist or has moved.</p><div class="cta__row"><a class="btn btn--gold" href="${r}index.html">Back to home ${arrow}</a><a class="btn btn--ghost" href="${r}products.html">Browse products</a></div></div></section>`,
 });
 
 console.log(`Built ${written.length} pages.`);
@@ -714,9 +696,11 @@ for (const path of written) {
   mkdirSync(dirname(join(DIST, path)), { recursive: true });
   cpSync(join(OUT, path), join(DIST, path));
 }
-const ASSETS = ['assets/css', 'assets/js', 'assets/img'];
+const ASSETS = ['assets/css', 'assets/js', 'assets/img', 'assets/fonts'];
 for (const dir of ASSETS) {
   if (!existsSync(join(OUT, dir))) throw new Error(`Missing ${dir}: deploy would be incomplete`);
   cpSync(join(OUT, dir), join(DIST, dir), { recursive: true });
 }
+cpSync(join(OUT, 'public'), DIST, { recursive: true }); // public/assets/* is served as /assets/*
 console.log(`Wrote deployable site to dist/ (${written.length} pages + ${ASSETS.join(', ')}).`);
+console.log(`Temporary placeholder assets still on the site:\n${placeholderReport()}`);

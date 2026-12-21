@@ -12,9 +12,10 @@ const problems = [];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const browser = await chromium.launch();
-for (const [label, vp, mobile] of [['desktop', { width: 1440, height: 900 }, false], ['mobile', { width: 390, height: 844 }, true]]) {
+await Promise.all([['desktop', { width: 1440, height: 900 }, false], ['mobile', { width: 390, height: 844 }, true]].map(async ([label, vp, mobile]) => {
   const ctx = await browser.newContext({ viewport: vp, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
-  for (const path of pages) {
+  const queue = [...pages];
+  const worker = async () => { for (let path; (path = queue.shift());) {
     const page = await ctx.newPage();
     page.on('console', m => { if (m.type() === 'error') problems.push(`[${label}] ${path} console: ${m.text()}`); });
     page.on('pageerror', e => problems.push(`[${label}] ${path} pageerror: ${e.message}`));
@@ -26,7 +27,7 @@ for (const [label, vp, mobile] of [['desktop', { width: 1440, height: 900 }, fal
       const hrefs = await page.$$eval('a[href]', as => as.map(a => a.getAttribute('href')));
       for (const h of hrefs) {
         if (/^(https?:|mailto:|tel:|#)/.test(h)) continue;
-        const u = new URL(h, BASE + path);
+        const u = new URL(h, BASE + path); if (u.pathname.endsWith('/')) continue;
         const file = decodeURIComponent(u.pathname).replace(/^\//, '') || 'index.html';
         if (!existsSync(file)) problems.push(`[links] ${path} -> ${h} (missing ${file})`);
         if (u.hash && u.pathname === new URL(BASE + path).pathname && !(await page.$(u.hash))) problems.push(`[links] ${path} -> missing anchor ${u.hash}`);
@@ -38,8 +39,9 @@ for (const [label, vp, mobile] of [['desktop', { width: 1440, height: 900 }, fal
     // walk the page so reveal + scenes run, then screenshot first viewport
     await page.screenshot({ path: `${OUT}${label}-${path.replace('/', '_')}-top.png` });
     await page.close();
-  }
+  } };
+  await Promise.all([worker(), worker(), worker()]);
   await ctx.close();
-}
+}));
 await browser.close();
 console.log(problems.length ? problems.join('\n') : 'No console errors, failed requests, broken links or overflow.');

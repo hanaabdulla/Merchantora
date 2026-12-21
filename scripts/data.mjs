@@ -16,7 +16,10 @@ export const company = {
   whatsapp: '919656275128',
   whatsappDisplay: '+91 96562 75128',
   city: 'Kochi, Kerala, India',
-  tagline: 'Premium spices. Intelligent sourcing. Reliable global supply.',
+  tagline: 'Premium spices. Intelligent sourcing.',
+  // Product origins stay off every page until Merchantora confirms them. Set to true to
+  // bring back the origin labels, the origin filter and the origin rows on product pages.
+  originsConfirmed: false,
 };
 
 export const categories = [
@@ -34,7 +37,7 @@ export const products = [
     origin: 'Kerala, India', category: 'berries-fruits', img: 'p-black-pepper',
     botanical: 'Piper nigrum', part: 'Dried berries of a flowering vine',
     // From the original products page:
-    summary: 'Whole and processed pepper sourced from Kerala and other established origins, with grade and specification aligned to buyer requirements.',
+    summary: 'Whole and processed pepper with grade and specification aligned to buyer requirements.',
     about: 'Black pepper is the dried berry of the Piper nigrum vine, harvested and dried until the outer skin darkens and wrinkles. Kerala, on India’s Malabar Coast, is one of the spice’s historic home regions.',
     forms: 'Whole and processed',
     uses: ['Seasoning blends and table pepper', 'Processed meats, sauces and snacks', 'Ready meals and food service', 'Private-label retail packs'],
