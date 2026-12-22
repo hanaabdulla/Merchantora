@@ -65,43 +65,4 @@
     watch(section, update);
     update();
   });
-  /* ===================================================================
-     SCENE F — a package travels warehouse → inland → port → ocean →
-     delivery along an SVG route; stops light up, the port photograph
-     opens through a circular mask.
-     =================================================================== */
-  $$('[data-ship]').forEach(section => {
-    const route = $('#ship-route', section), trail = $('.ship-scene__trail', section);
-    const pkg = $('.ship-scene__pkg', section), inner = $('.ship-scene__pkg-inner', section);
-    const stops = $$('.ship-stop', section), caps = $$('.ship-cap', section);
-    const L = route.getTotalLength();
-    section.style.setProperty('--len', L.toFixed(0));
-    // length along the route at which each stop sits
-    const stopAt = stops.map(s => {
-      const m = s.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);
-      const sx = +m[1], sy = +m[2];
-      let best = 0, bd = Infinity;
-      for (let l = 0; l <= L; l += 4) { const pt = route.getPointAtLength(l); const d = (pt.x - sx) ** 2 + (pt.y - sy) ** 2; if (d < bd) { bd = d; best = l; } }
-      return best / L;
-    });
-    const place = p => {
-      const l = clamp(p) * L;
-      const pt = route.getPointAtLength(l), pt2 = route.getPointAtLength(Math.min(L, l + 2));
-      const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
-      pkg.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 30).toFixed(1)})`);
-      // tilt with the road/sea, softened so the box never looks thrown around
-      inner.setAttribute('transform', `rotate(${(ang * .35).toFixed(1)}) translate(0 ${(Math.sin(p * 60) * 1.5).toFixed(1)})`);
-      section.style.setProperty('--p', clamp(p).toFixed(4));
-      let active = 0;
-      stops.forEach((s, i) => { const onS = p >= stopAt[i] - .01; s.classList.toggle('is-on', onS); if (onS) active = i; });
-      caps.forEach((c, i) => c.classList.toggle('is-active', i === active));
-      // port photo opens around the port stop and closes again at sea
-      const open = smooth(stopAt[2] - .1, stopAt[2], p) * (1 - smooth(stopAt[3] - .05, stopAt[3] + .05, p));
-      section.style.setProperty('--pr', (open * 75).toFixed(1) + '%');
-    };
-    if (reduced) { section.classList.add('is-static'); place(1); return; }
-    watch(section, () => place(smooth(.04, .96, pinProgress(section))));
-    place(0);
-  });
 })();
-

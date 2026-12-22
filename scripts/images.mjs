@@ -10,7 +10,7 @@
 // Sources are photorealistic images supplied by Merchantora or generated for the
 // section they illustrate; see source-images/README.md.
 import sharp from 'sharp';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,10 +42,21 @@ export const photos = {
   warehouse: [640, 1024, 1536],
   shipment: [640, 1024, 1536],
   ...Object.fromEntries(['black-pepper', 'cardamom', 'cassia', 'star-anise', 'nutmeg-mace', 'cloves', 'dry-ginger', 'red-chilli', 'cumin', 'coriander'].map(s => [`p-${s}`, [480, 800, 1200, 1536]])),
+  // Quality and Private Label heroes: macro photographs supplied by Merchantora (December 2026)
+  'pepper-macro': [640, 1200, 2048],
+  'cardamom-pile': [480, 1000],
+  'cloves-macro': [480, 800],
+  'chilli-dust': [420, 853],
+  'nutmeg-mace-macro': [420, 828],
+  // homepage quality section (supplied December 2026; representative, not Merchantora's own facility)
+  'sorting-line': [640, 1200, 1600],
+  'hands-cloves-nutmeg': [480, 1024],
 };
 
-const sizes = {};
-for (const [name, widths] of Object.entries(photos)) {
+// node scripts/images.mjs pepper-macro cloves-macro   rebuilds only those photos (no cutouts)
+const only = process.argv.slice(2);
+const sizes = only.length ? JSON.parse(readFileSync(join(SRC, 'photo-sizes.json'), 'utf8')) : {};
+for (const [name, widths] of Object.entries(photos).filter(([n]) => !only.length || only.includes(n))) {
   const src = join(SRC, 'photos', `${name}.jpg`);
   const meta = await sharp(src).metadata();
   sizes[name] = { w: meta.width, h: meta.height, widths };
@@ -54,6 +65,7 @@ for (const [name, widths] of Object.entries(photos)) {
   }
 }
 writeFileSync(join(SRC, 'photo-sizes.json'), JSON.stringify(sizes, null, 1));
+if (only.length) process.exit(0);
 
 /* ------------------------------------------------------------- cutouts */
 // Separate objects on a flat background: threshold, morphological opening, connected

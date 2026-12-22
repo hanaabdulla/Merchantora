@@ -27,16 +27,16 @@ const scrollTo = async (sel, p = 0, offset = 0) => {
 };
 
 await page.goto(BASE + 'index.html', { waitUntil: 'load' });
-await wait(2200); await shot('01-hero');
-for (const id of ['products', 'approach', 'buyers']) { await scrollTo('#' + id, 0, -40); await wait(1100); await shot('02-' + id); }
-await scrollTo('.enquire', 0, -40); await wait(900); await shot('03-enquire');
+await wait(4200); await shot('01-hero');
+for (const p of mode === 'mobile' ? [0, .3, .6, .95] : [0]) { await scrollTo('.jr-stage', p); await wait(1200); await shot(`02-journey-${p}`); }
+for (const id of ['products', 'quality', 'private-label']) { await scrollTo('#' + id, 0, -40); await wait(1100); await shot('02-' + id); }
+await scrollTo('#enquire', 0, -40); await wait(900); await shot('03-enquire');
 
 await page.goto(BASE + 'private-label.html', { waitUntil: 'load' });
 for (const p of [.1, .4, .66, .93]) { await scrollTo('.pack-scene', p); await wait(900); await shot(`20-pack-${p}`); }
 
 await page.goto(BASE + 'export.html', { waitUntil: 'load' });
-await wait(1500); await shot('21-export-hero');
-for (const p of [.05, .45, .62, .98]) { await scrollTo('.ship-scene', p); await wait(500); await shot(`22-ship-${p}`); }
+await wait(1500); await shot('21-export-hero'); await scrollTo('.ship', 0, -40); await wait(700); await shot('22-ship');
 
 for (const pg of ['products', 'sourcing', 'quality', 'private-label', 'insights', 'about', 'contact']) {
   await page.goto(BASE + pg + '.html', { waitUntil: 'load' }); await wait(1800); await shot(`30-hero-${pg}`);

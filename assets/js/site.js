@@ -7,7 +7,6 @@
   root.classList.remove('no-js');
   root.classList.add('js');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const ROOT = document.body.dataset.root || '';
   const EMAIL = 'info@merchantora.in';
   const WA = '919656275128';
@@ -105,17 +104,6 @@
         });
       });
     }
-    const solos = $$('[data-solo]');
-    if (solos.length) {
-      scrollFns.push(() => {
-        const vh = innerHeight;
-        solos.forEach(el => {
-          const r = el.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > vh) return;
-          el.style.setProperty('--sr', (((r.top + r.height / 2) / vh - .5) * 50).toFixed(1) + 'deg');
-        });
-      });
-    }
   }
 
   /* ---------- quality accordion (one open at a time) ---------- */
@@ -127,27 +115,6 @@
       b.setAttribute('aria-expanded', String(!open));
     }));
   });
-
-  /* ---------- product card 3D tilt (fine pointers) ---------- */
-  if (finePointer && !reduced) {
-    $$('[data-tilt]').forEach(card => {
-      const media = $('.pcard__media', card);
-      card.addEventListener('pointermove', e => {
-        const r = media.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        media.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
-        media.style.setProperty('--rx', (y * -10).toFixed(2) + 'deg');
-      });
-      card.addEventListener('pointerleave', () => { media.style.removeProperty('--rx'); media.style.removeProperty('--ry'); });
-    });
-  }
-
-  /* ---------- tile hover origin (bento) ---------- */
-  $$('.tile').forEach(t => t.addEventListener('pointerenter', e => {
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    t.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }));
 
   /* ---------- product filtering ---------- */
   const grid = $('[data-filter-grid]');
@@ -170,6 +137,7 @@
         if (show) n++;
       });
       chips.forEach(ch => ch.setAttribute('aria-pressed', String(ch.dataset.filter === state.category)));
+      const fam = $('[data-family]'); if (fam && [...fam.options].some(o => o.value === state.category)) fam.value = state.category;
       if (count) count.textContent = `Showing ${n} of ${cards.length} products`;
       if (empty) empty.classList.toggle('show', n === 0);
       if (push && grid.hasAttribute('data-sync-url')) {
@@ -183,6 +151,18 @@
     $('[data-reset]')?.addEventListener('click', () => { state.category = 'all'; state.q = ''; if (search) search.value = ''; apply(true); });
     if (!chips.some(c => c.dataset.filter === state.category)) state.category = 'all';
     apply(false);
+    // A to Z: go straight to a spice, showing the whole range first if a filter hides it
+    $$('[data-az]').forEach(l => l.addEventListener('click', e => {
+      const card = document.getElementById(l.hash.slice(1)); if (!card) return; e.preventDefault();
+      if (card.hidden) { state.category = 'all'; state.q = ''; if (search) search.value = ''; apply(true); }
+      card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      card.focus({ preventScroll: true });
+      card.classList.toggle('is-flash', false); void card.offsetWidth; card.classList.toggle('is-flash', true);
+      history.replaceState(null, '', l.hash);
+    }));
+    // phones: the same two choices as menus
+    $('[data-family]')?.addEventListener('change', e => { state.category = e.target.value; apply(true); });
+    $('[data-jump]')?.addEventListener('change', e => { const l = $(`[data-az][href="${e.target.value}"]`); e.target.value = ''; l?.click(); });
   }
 
   /* ---------- enquiry list (localStorage) ---------- */
@@ -303,18 +283,35 @@
     draw(0);
   }
 
-  /* ---------- cursor follower on product media ---------- */
-  if (finePointer && !reduced) {
-    const targets = $$('[data-cursor]');
-    if (targets.length) {
-      const c = document.createElement('div'); c.className = 'cursor'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
-      addEventListener('pointermove', e => { c.style.setProperty('--cx', e.clientX + 'px'); c.style.setProperty('--cy', e.clientY + 'px'); }, { passive: true });
-      targets.forEach(t => {
-        t.addEventListener('pointerenter', () => { c.textContent = t.dataset.cursor; c.classList.add('on'); });
-        t.addEventListener('pointerleave', () => c.classList.remove('on'));
-      });
+  /* ---------- quality hero: a loupe over the sample (decorative) ---------- */
+  $$('[data-loupe]').forEach(fig => {
+    const frame = fig.querySelector('.qs__frame'), pic = frame.querySelector('img'), lens = frame.querySelector('.qs__loupe');
+    if (!lens || !pic) return;
+    const Z = 2.4, calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    let tx = .62, ty = .42, x = tx, y = ty, raf = 0, seen = false, hover = false, t0 = performance.now();
+    const place = () => {
+      const w = frame.clientWidth, h = frame.clientHeight, ls = lens.offsetWidth;
+      if (!lens.style.backgroundImage) lens.style.backgroundImage = `url("${pic.currentSrc || pic.src}")`;
+      lens.style.setProperty('--lx', (x * w).toFixed(1) + 'px'); lens.style.setProperty('--ly', (y * h).toFixed(1) + 'px');
+      lens.style.backgroundSize = `${(w * Z).toFixed(0)}px ${(h * Z).toFixed(0)}px`;
+      lens.style.backgroundPosition = `${(ls / 2 - x * w * Z).toFixed(1)}px ${(ls / 2 - y * h * Z).toFixed(1)}px`;
+    };
+    const tick = now => {
+      raf = 0; if (!seen) return;
+      if (!hover && !calm.matches) { const t = (now - t0) / 1000; tx = .5 + Math.sin(t * .23) * .24; ty = .5 + Math.sin(t * .17 + 1.2) * .26; }
+      x += (tx - x) * .06; y += (ty - y) * .06; place();
+      if (!calm.matches || Math.abs(tx - x) + Math.abs(ty - y) > .002) raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf && seen) raf = requestAnimationFrame(tick); };
+    const ready = () => { fig.classList.add('is-loupe'); place(); go(); };
+    if (pic.complete) ready(); else pic.addEventListener('load', ready, { once: true });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(frame);
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      frame.addEventListener('pointermove', e => { const r = frame.getBoundingClientRect(); hover = true; tx = clamp((e.clientX - r.left) / r.width, .08, .92); ty = clamp((e.clientY - r.top) / r.height, .08, .92); go(); });
+      frame.addEventListener('pointerleave', () => { hover = false; t0 = performance.now() - 2000; go(); });
     }
-  }
+    addEventListener('resize', place, { passive: true });
+  });
 
   onScroll();
 })();

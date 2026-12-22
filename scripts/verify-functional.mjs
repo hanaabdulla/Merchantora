@@ -1,13 +1,14 @@
 // Functional checks for interactive features. Usage: npm run serve, then node scripts/verify-functional.mjs
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 const BASE = process.env.BASE || 'http://127.0.0.1:4321/';
 const results = [];
 const check = (name, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`);
 
-const browser = await chromium.launch();
+const engine = process.env.ENGINE === 'webkit' ? webkit : chromium;
+const browser = await engine.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
-const errs = []; page.on('pageerror', e => errs.push(e.message));
+const errs = []; page.on('pageerror', e => errs.push(`${page.url().replace(BASE, '')}: ${e.message}`));
 
 // 1. Product filtering + search + URL sync
 await page.goto(BASE + 'products.html');
@@ -25,6 +26,11 @@ await page.fill('#product-search', 'zzz');
 check('search: empty state shown', await page.$eval('[data-empty]', e => e.classList.contains('show')));
 await page.click('[data-empty] [data-reset]');
 check('search: reset restores 10', await visibleCount() === 10);
+await page.click('[data-filter="seeds-pods"]');
+await page.click('.az a[href="#spice-cloves"]'); await page.waitForTimeout(900);
+check('A to Z: a spice hidden by a filter is shown and reached', await visibleCount() === 10 && await page.$eval('#spice-cloves', e => { const r = e.getBoundingClientRect(); return !e.hidden && r.top > 0 && r.bottom < innerHeight; }));
+check('A to Z: lists all ten spices alphabetically', (await page.$$eval('.az a', a => a.map(x => x.textContent))).join() === 'Black Pepper,Cardamom,Cassia,Cloves,Coriander,Cumin,Dry Ginger,Nutmeg & Mace,Red Chilli,Star Anise');
+check('filters stay in reach while scrolling', await page.$eval('.catalog-bar', e => getComputedStyle(e).position === 'sticky' && e.getBoundingClientRect().top < 120));
 await page.goto(BASE + 'products.html?category=bark-rhizome');
 check('filter: deep link ?category=bark-rhizome shows 2', await visibleCount() === 2);
 
@@ -37,6 +43,8 @@ await page.reload();
 check('detail page survives refresh', (await page.textContent('h1')).includes('Star Anise'));
 const rel = await page.$$eval('.pgrid .pcard', as => as.map(a => a.getAttribute('href')));
 check('related products link to detail pages', rel.length === 4 && rel.every(h => /products\/[a-z-]+\.html$/.test(h)), rel.join(','));
+check('product page: way back to all spices and named neighbours at the top', await page.getAttribute('.pd-trail__all', 'href') === '../products.html' && (await page.textContent('.pd-trail a[rel="next"]')).includes('Nutmeg') && (await page.textContent('.pd-trail a[rel="prev"]')).includes('Cassia'));
+check('product page: related row names the same family', (await page.textContent('[aria-labelledby="rel-h"] .eyebrow')).startsWith('Same family'));
 await page.click('.pd-nav a:last-child'); await page.waitForLoadState();
 check('next-product link works', (await page.textContent('h1')).includes('Nutmeg'));
 
@@ -69,6 +77,17 @@ check('composed mailto includes products + destination', openHref.startsWith('ma
 await page.goto(BASE + 'quality.html');
 await page.click('#qb2');
 check('accordion opens clicked item, closes others', await page.getAttribute('#qb2', 'aria-expanded') === 'true' && await page.getAttribute('#qb0', 'aria-expanded') === 'false');
+await page.evaluate(() => scrollTo(0, 0)); await page.waitForSelector('.qs--main.is-loupe');
+const lens = () => page.$eval('.qs__loupe', e => getComputedStyle(e).transform);
+const l0 = await lens(); await page.waitForTimeout(700);
+check('quality hero: the loupe magnifies the sample and drifts by itself', l0 !== await lens() && await page.$eval('.qs__loupe', e => /pepper-macro/.test(e.style.backgroundImage)));
+const fr = await (await page.$('.qs--main .qs__frame')).boundingBox(); await page.mouse.move(fr.x + fr.width * .2, fr.y + fr.height * .8); await page.waitForTimeout(1200);
+check('quality hero: the loupe follows the pointer', await page.$eval('.qs__loupe', (e, w) => Math.abs(parseFloat(e.style.getPropertyValue('--lx')) - w * .2) < w * .08, fr.width));
+check('quality hero: CTAs go to the enquiry and the five stages', await page.getAttribute('.qhero__ctas a.btn--gold', 'href') === 'contact.html' && await page.getAttribute('.qhero__ctas a.btn--ghost', 'href') === '#qc-h' && !!(await page.$('#qc-h')));
+await page.goto(BASE + 'private-label.html');
+await page.waitForSelector('.chero--label.is-live');
+check('private label hero: its own photograph, the packaging, named as illustrative', await page.$eval('.chero--label', e => JSON.parse(e.dataset.spices).spices[0].file === 'packaging') && (await page.textContent('.chero__now')).includes('Shown for illustration'));
+check('private label hero: enquiry CTA and a link to the packing sequence', await page.getAttribute('.chero__ctas a.btn--gold', 'href') === 'contact.html' && await page.getAttribute('.chero__ctas a.btn--ghost', 'href') === '#pack' && !!(await page.$('section#pack')));
 
 // 6. Insights chart tabs
 await page.goto(BASE + 'insights.html');
@@ -86,59 +105,86 @@ check('mobile menu opens', await mp.getAttribute('.burger', 'aria-expanded') ===
 await mp.click('#menu a[href="sourcing.html"]');
 await mp.waitForURL(/sourcing\.html/);
 check('mobile menu link navigates', (await mp.textContent('h1')).includes('Sourced'));
-await mp.goto(BASE + 'index.html'); await mp.waitForSelector('.chero.is-live');
+const mreq = []; mp.on('request', r => mreq.push(r.url()));
+await mp.goto(BASE + 'index.html'); await mp.waitForSelector('.chero.is-live'); await mp.waitForTimeout(2600);
+check('mobile: loads the phone-size photographs only', mreq.some(u => /arrangement-1100/.test(u)) && !mreq.some(u => /arrangement-2000/.test(u)), mreq.filter(u => /hero\//.test(u)).map(u => u.split('/').pop()).join(','));
 check('mobile: journey is a vertical sequence, not pinned', await mp.$eval('.jr-stage', e => !e.classList.contains('is-cinema') && !e.closest('.pin-spacer')));
-check('mobile: hero scene fills the screen width', await mp.$eval('.chero__canvas', e => e.clientWidth === 390));
+await mp.goto(BASE + 'products.html');
+await mp.selectOption('[data-family]', 'buds');
+check('mobile products: the family menu filters', (await mp.$$eval('[data-filter-grid] .pcard', cs => cs.filter(c => !c.hidden).length)) === 1);
+await mp.selectOption('[data-jump]', '#spice-cumin'); await mp.waitForTimeout(900);
+check('mobile products: the spice menu shows the whole range and goes to that spice', await mp.$eval('#spice-cumin', e => { const r = e.getBoundingClientRect(); return !e.hidden && r.top > 0 && r.bottom < innerHeight; }) && await mp.$eval('[data-family]', e => e.value) === 'all');
+check('mobile products: the menus are one row, the chip rows are hidden', await mp.isVisible('.catalog-bar__m') && !(await mp.isVisible('.az')) && await mp.$eval('.catalog-bar', e => e.offsetHeight < 80));
 
 // 8. Homepage: the agreed sections only, in order; working CTAs; unique photography
 await page.goto(BASE + 'index.html'); await page.waitForTimeout(400);
 check('hero headline visible immediately', await page.$eval('.chero h1', e => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility === 'visible'));
-await page.waitForTimeout(1200);
-check('hero scene is live', await page.$eval('.chero', e => e.classList.contains('is-live')));
-await page.click('[data-motion-toggle]');
-const px = () => page.$eval('.chero__canvas', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; });
-const f1 = await px(); await page.waitForTimeout(400);
-check('pause button freezes the hero', f1 === await px() && await page.getAttribute('[data-motion-toggle]', 'aria-pressed') === 'true');
-await page.click('[data-motion-toggle]'); await page.waitForTimeout(400);
-check('play button resumes the hero', f1 !== await px());
+await page.waitForSelector('.chero.is-live');
+const scene = () => page.$eval('.chero', e => ({ t: e.scene.S.t, cur: e.scene.S.cur })), nowName = () => page.textContent('.chero__now b');
+const a0 = (await scene()).t; await page.waitForTimeout(700);
+check('hero: the scene moves by itself', (await scene()).t > a0);
+check('hero: canvas shows a real picture', await page.$eval('.chero', e => { e.scene.draw(); const g = e.querySelector('canvas').getContext('webgl2'), p = new Uint8Array(4 * 400); g.readPixels(Math.round(g.canvas.width * .7) - 10, Math.round(g.canvas.height * .5) - 10, 20, 20, g.RGBA, g.UNSIGNED_BYTE, p); return p.reduce((a, b, i) => i % 4 === 3 ? a : a + b, 0) / 1200; }) > 20);
+check('hero: one picture of the whole collection, linked to Products', await nowName() === 'The collection' && await page.getAttribute('.chero__now', 'href') === 'products.html' && await page.$eval('.chero', e => JSON.parse(e.dataset.spices).spices[0].file === 'arrangement'));
+check('hero: names several spices, each linked to its page', (await page.$$eval('.chero__names a', a => a.map(x => x.getAttribute('href')).join())) === 'products/cardamom.html,products/black-pepper.html,products/cloves.html,products/star-anise.html,products/nutmeg-mace.html,products/red-chilli.html,products/cumin.html,products/coriander.html');
+check('hero: no chapter tabs and nothing floating past the lens', !(await page.$('[data-spice]')) && await page.$eval('.chero', e => { const c = JSON.parse(e.dataset.spices); return c.spices.length === 1 && !c.floats.wide.length && !c.floats.tall.length; }));
+check('hero: compact, not a full screen at 1440x900', await page.$eval('.chero', e => e.offsetHeight <= innerHeight * .9));
+await page.click('[data-motion-toggle]'); const f1 = (await scene()).t; await page.waitForTimeout(400);
+check('hero: pause button freezes it', f1 === (await scene()).t && await page.getAttribute('[data-motion-toggle]', 'aria-pressed') === 'true');
+await page.click('[data-motion-toggle]'); await page.waitForTimeout(500);
+check('hero: play button resumes it', (await scene()).t > f1);
+await page.$eval('#enquire', e => e.scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
+const r1 = (await scene()).t; await page.waitForTimeout(400);
+check('hero: rests while off screen', r1 === (await scene()).t);
+await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
 const order = await page.$$eval('main > section', ss => ss.map(s => s.id || s.className.split(' ')[0]));
-check('homepage sections: hero, journey, products, approach, buyers, enquiry', JSON.stringify(order) === JSON.stringify(['chero', 'journey', 'products', 'approach', 'buyers', 'enquire']), order.join(','));
-check('every temporary image carries a visible placeholder tag', (await page.$$('.ph-tag[data-placeholder]')).length === 4);
-const { stops } = await import('./cinema-data.mjs');
-check('journey stops match the data file', (await page.$$('.jr-stop')).length === stops.length);
-// collection: next, keyboard and the enquiry hand-off
-await page.$eval('.col-stage', e => e.scrollIntoView({ behavior: 'instant' }));
-const shown = () => page.$$eval('.col-panel:not([hidden]) h3', h => h.map(x => x.textContent).join());
-await page.click('[data-next]'); check('collection: next shows the second spice', await shown() === 'Cardamom', await shown());
-await page.focus('.col-node[aria-pressed="true"]'); await page.keyboard.press('ArrowRight');
-check('collection: arrow keys move on', await shown() === 'Cassia', await shown());
-await page.click('.col-node[data-i="7"]'); check('collection: choosing on the ring works', await shown() === 'Red Chilli', await shown());
-await page.click('.col-panel:not([hidden]) .btn'); await page.waitForURL(/contact\.html/);
-check('collection: Enquire preselects that spice', await page.$eval('input[value="red-chilli"]', e => e.checked));
+check('homepage sections: hero, statement, products, origins, quality, private label, enquiry', JSON.stringify(order) === JSON.stringify(['chero', 'statement', 'products', 'journey', 'quality', 'private-label', 'enquire']), order.join(','));
+check('quality and private label sections lead to their pages', (await page.$$eval('#quality .btn, #private-label .btn, #private-label .link', a => a.map(x => x.getAttribute('href')).join())) === 'quality.html,private-label.html,contact.html', await page.$$eval('#quality .btn, #private-label .btn, #private-label .link', a => a.map(x => x.getAttribute('href')).join()));
+check('enquiry names who we serve', (await page.$$eval('#enquire .serve-mini li', l => l.length)) >= 3);
+check('journey: four stops, each linking to a product', (await page.$$eval('.jr-stop .link', a => a.map(x => x.getAttribute('href')))).join() === 'products/black-pepper.html,products/cardamom.html,products/star-anise.html,products/nutmeg-mace.html');
+check('desktop: journey is one pinned stage', await page.$eval('.jr-stage', e => e.classList.contains('is-cinema')));
+await page.$eval('#products', e => e.scrollIntoView({ behavior: 'instant' }));
+check('catalogue: one section, no carousel or ring', !(await page.$('.col-stage, .col-ring, [data-collection]')) && (await page.$$('#products .filters .chip')).length === 5);
+await page.click('#products [data-filter="buds"]');
+check('catalogue: a family filter narrows the cards', (await page.$$eval('#products .pcard', cs => cs.filter(c => !c.hidden).map(c => c.getAttribute('href')))).join() === 'products/cloves.html');
+check('catalogue: the homepage keeps its own address while filtering', !page.url().includes('category='));
+await page.click('#products [data-filter="all"]');
 await page.goto(BASE + 'index.html');
 const cards = await page.$$eval('#products .pcard', as => as.map(a => a.getAttribute('href')));
 check('10 product cards, each to its own page', cards.length === 10 && new Set(cards).size === 10 && cards.every(h => /^products\/[a-z-]+\.html$/.test(h)), cards.length);
 check('product cards share one image ratio', await page.$$eval('#products .pcard__media', ms => new Set(ms.map(m => (m.clientWidth / m.clientHeight).toFixed(2))).size === 1));
-const ctas = await page.$$eval('.chero__ctas a, .enquire__ctas a', as => as.map(a => a.textContent.replace('→', '').trim().replace(/\s+/g, ' ') + '=' + a.getAttribute('href')));
-check('hero and enquiry CTAs point to collection, journey, contact and WhatsApp', ctas.join('|') === 'Explore Our Spices=#products|Discover Their Origins=#journey|Start an Enquiry=contact.html|Contact Us on WhatsApp=https://wa.me/919656275128', ctas.join(' | '));
+const ctas = await page.$$eval('.chero__ctas a, .cta .cta__row a', as => as.map(a => a.textContent.replace('→', '').trim().replace(/\s+/g, ' ') + '=' + a.getAttribute('href')));
+check('hero and enquiry CTAs point to collection, journey, contact and WhatsApp', ctas.join('|') === 'Explore Our Spices=#products|Discover Their Origins=#journey|Start a Conversation=contact.html|WhatsApp Our Team=https://wa.me/919656275128', ctas.join(' | '));
 await page.click('#products .pcard[href="products/cumin.html"]'); await page.waitForURL(/cumin\.html/);
 check('product card opens its product page', (await page.textContent('h1')).includes('Cumin'));
 
 // 9. Reduced motion: scenes render static end states, no pinning
 const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const rp = await rm.newPage(); const rerr = []; rp.on('pageerror', e => rerr.push(e.message));
-await rp.goto(BASE + 'index.html'); await rp.waitForTimeout(1500);
-check('reduced motion: hero is a composed still', await rp.$eval('.chero', e => e.classList.contains('is-live')) && await rp.$eval('.chero__canvas', c => { const d = c.getContext('2d').getImageData(c.width * .7 | 0, c.height * .45 | 0, 1, 1).data; return d[3] > 200; }));
+await rp.goto(BASE + 'index.html'); await rp.waitForSelector('.chero.is-live'); await rp.waitForTimeout(700);
+const st = () => rp.$eval('.chero', e => e.scene.S.t); const s0 = await st(); await rp.waitForTimeout(400);
+check('reduced motion: hero is a still, no pause button', s0 === await st() && !(await rp.isVisible('[data-motion-toggle]')));
+check('reduced motion: the focal spice is still named and linked', (await rp.textContent('.chero__now b')) === 'The collection');
 check('reduced motion: journey is not pinned, nothing floats', await rp.$eval('.jr-stage', e => !e.classList.contains('is-cinema')) && await rp.$eval('.jr-float', e => getComputedStyle(e).animationName === 'none'));
+const bf = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await bf.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return t === 'webgl2' ? null : g.call(this, t, o); }; });
+const bp = await bf.newPage(); await bp.goto(BASE + 'index.html'); await bp.waitForTimeout(1000);
+check('no WebGL: the still picture shows and dead controls are hidden', await bp.isVisible('.chero__still') && await bp.$eval('.chero__still', e => e.naturalWidth > 0) && !(await bp.isVisible('[data-motion-toggle]')));
 const nj = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
 const np = await nj.newPage(); await np.goto(BASE + 'index.html');
-check('no JavaScript: headline, 4 stops and 10 products readable', await np.isVisible('.chero h1') && await np.isVisible('.chero__still') && (await np.locator('.jr-copy:visible').count()) === 4 && (await np.locator('#products .pcard:visible').count()) === 10);
+check('no JavaScript: headline, picture, 4 journey stops and 10 products readable', await np.isVisible('.chero h1') && await np.isVisible('.chero__still') && (await np.locator('.jr-stop:visible').count()) === 4 && (await np.locator('#products .pcard:visible').count()) === 10);
 await np.screenshot({ path: '.verify/nojs-home.png', fullPage: true }); await rp.screenshot({ path: '.verify/reduced-home.png', fullPage: true });
 await rp.goto(BASE + 'private-label.html');
 check('reduced motion: pack scene static', await rp.$eval('.pack-scene', e => e.classList.contains('is-static')));
+await rp.waitForSelector('.chero--label.is-live'); await rp.waitForTimeout(500); const pt = await rp.$eval('.chero', e => e.scene.S.t); await rp.waitForTimeout(400);
+check('reduced motion: the private label photograph holds still', pt === await rp.$eval('.chero', e => e.scene.S.t) && !(await rp.isVisible('[data-motion-toggle]')));
+await rp.goto(BASE + 'quality.html'); await rp.waitForSelector('.qs--main.is-loupe'); await rp.waitForTimeout(600);
+const rl = await rp.$eval('.qs__loupe', e => getComputedStyle(e).transform); await rp.waitForTimeout(600);
+check('reduced motion: the loupe holds still', rl === await rp.$eval('.qs__loupe', e => getComputedStyle(e).transform));
 check('reduced motion: no errors', rerr.length === 0, rerr.join('; '));
 
-check('no page errors in run', errs.length === 0, errs.join('; '));
+// Chromium sometimes drops the cross-fade between two pages and logs it; the navigation itself completes. Shown, not failed.
+const skipped = errs.filter(e => e.endsWith('ViewTransition opt-in disabled')), real = errs.filter(e => !skipped.includes(e));
+check('no page errors in run', real.length === 0, real.join('; '));
+if (skipped.length) results.push(`NOTE  the browser skipped ${skipped.length} page cross-fade(s)`);
 await browser.close();
 console.log(results.join('\n'));
 process.exitCode = results.some(r => r.startsWith('FAIL')) ? 1 : 0;

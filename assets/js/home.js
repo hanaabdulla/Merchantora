@@ -8,56 +8,10 @@
   if (G && ST) { G.registerPlugin(ST); ST.config({ ignoreMobileResize: true }); }
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ------------------------------------------------ pause / play all motion */
-  const toggle = $('[data-motion-toggle]');
+  // the hero owns the pause button; everything here follows it
   let paused = false;
-  const onMotion = [];
-  const setPaused = v => { paused = v; root.classList.toggle('motion-paused', v); if (toggle) { toggle.setAttribute('aria-pressed', String(v)); $('span', toggle).textContent = v ? 'Play motion' : 'Pause motion'; } try { sessionStorage.setItem('m-paused', v ? '1' : ''); } catch { /* private mode */ } onMotion.forEach(f => f()); };
-
-  /* ------------------------------------------------------------------- hero */
-  const heroEl = $('.chero');
-  if (heroEl && window.SpiceOrbit) {
-    const canvas = $('.chero__canvas', heroEl), dust = $('.chero__dust', heroEl), bg = $('.chero__bg', heroEl), inner = $('.chero__inner', heroEl);
-    const cfg = JSON.parse(heroEl.dataset.orbit);
-    const small = matchMedia('(max-width: 760px)');
-    const ss = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-    const layout = (w, h) => {
-      if (w <= 760) { // spice above, words below
-        const textTop = inner.querySelector('.chero__place').offsetTop + inner.offsetTop, zone = Math.max(250, textTop), star = Math.min(w * .52, zone * .5);
-        return { cx: w * .5, cy: zone * .53, star, rx: w * .47, ry: zone * .19, tilt: -.21, keep: (x, y, s) => 1 - ss(y + s * .35, textTop - 34, textTop + 20) };
-      }
-      const box = inner.querySelector('h1').getBoundingClientRect(), edge = Math.min(w * .56, box.right - heroEl.getBoundingClientRect().left);
-      const star = Math.min(w * .29, h * .5, 470);
-      return { cx: w * .705, cy: h * .47, star, rx: w * .275, ry: Math.min(h * .2, w * .11), tilt: -.21, keep: (x, y, s) => ss(x - s * .3, edge - w * .07, edge + w * .03) };
-    };
-    let orbit, raf = 0, last = 0, visible = true, started = false;
-    const still = () => calm.matches;
-    const running = () => orbit?.ready && visible && !paused && !still() && !document.hidden;
-    const frame = now => { raf = 0; if (!running()) return; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; orbit.step(dt); raf = requestAnimationFrame(frame); };
-    const wake = () => { if (!raf && running()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const build = async () => {
-      const n = small.matches ? 7 : 14;
-      orbit = new window.SpiceOrbit(canvas, { star: small.matches ? cfg.star + '-small' : cfg.star, items: cfg.items.slice(0, n), dust: small.matches ? 70 : 220, pass: small.matches ? [] : [2, 4, 0], layout });
-      await orbit.load();
-      let seen = false; try { seen = sessionStorage.getItem('m-intro') === '1'; sessionStorage.setItem('m-intro', '1'); } catch { /* private mode */ }
-      if (seen || still() || paused || scrollY > innerHeight * .4) orbit.skipIntro(); else { orbit.introOn = true; orbit.intro = 0; if (G) { G.fromTo(dust, { scale: .25, opacity: 0, rotation: -18 }, { scale: 1, opacity: .62, rotation: 0, duration: 1.7, delay: .7, ease: 'power3.out' }); G.fromTo('.chero__shaft', { opacity: 0, xPercent: -40 }, { opacity: 1, xPercent: 0, duration: 2.2, ease: 'power2.out' }); G.fromTo(bg, { opacity: .12 }, { opacity: 1, duration: 2.2, ease: 'power2.inOut' }); } }
-      orbit.t = 4; heroEl.classList.add('is-live'); orbit.draw(); started = true; wake(); orbit.rest.then(() => { if (!running()) orbit.draw(); });
-    };
-    build();
-    if (!calm.matches) toggle.hidden = false;
-    let rz; const refit = () => { clearTimeout(rz); rz = setTimeout(() => { orbit.resize(); if (orbit.ready) orbit.draw(); }, 120); };
-    addEventListener('resize', refit); document.fonts?.ready.then(() => orbit && refit());
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(heroEl);
-    document.addEventListener('visibilitychange', wake); onMotion.push(wake);
-    calm.addEventListener('change', () => { toggle.hidden = calm.matches; if (calm.matches) { orbit.skipIntro(); orbit.scroll = 0; orbit.draw(); } wake(); });
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) heroEl.addEventListener('pointermove', e => { orbit.tx = e.clientX / innerWidth * 2 - 1; orbit.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-    if (G && ST) G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      ST.create({ trigger: heroEl, start: 'top top', end: 'bottom top', onUpdate: s => { orbit.scroll = s.progress; if (started && !running() && !paused) orbit.draw(); } });
-      G.to(canvas, { yPercent: 34, ease: 'none', scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true } });
-      G.to(bg, { yPercent: 12, scale: 1.12, ease: 'none', scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true } });
-      G.to(inner, { yPercent: -16, ease: 'none', scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true } });
-    });
-  }
+  const readPaused = () => { try { paused = sessionStorage.getItem('m-paused') === '1'; } catch { /* private mode */ } root.classList.toggle('motion-paused', paused); };
+  readPaused(); addEventListener('motionchange', readPaused);
 
   /* ---------------------------------------------------------------- journey */
   const stage = $('[data-journey]');
@@ -128,44 +82,7 @@
     });
   }
 
-  /* ------------------------------------------------------------- collection */
-  const col = $('[data-collection]');
-  if (col) {
-    const nodes = $$('.col-node', col), shots = $$('.col-product', col), panels = $$('.col-panel', col), count = $('.col-count b', col), N = nodes.length;
-    const state = { a: 0 }; let cur = 0;
-    const layout = () => {
-      const w = col.clientWidth, h = col.clientHeight, m = w <= 900;
-      const cx = m ? w * .5 : w * .68, cy = m ? h * .335 : h * .53, rx = m ? w * .43 : Math.min(w * .29, 560), ry = m ? h * .135 : h * .27;
-      col.style.setProperty('--cx', cx + 'px'); col.style.setProperty('--cy', cy + 'px'); col.style.setProperty('--rx', rx + 'px'); col.style.setProperty('--ry', ry + 'px');
-      return { cx, cy, rx, ry };
-    };
-    let L = layout();
-    const place = () => nodes.forEach((n, i) => { const a = (i / N - state.a) * Math.PI * 2 + Math.PI / 2, s = Math.sin(a), d = (s + 1) / 2; n.style.transform = `translate3d(${(L.cx + L.rx * Math.cos(a)).toFixed(1)}px, ${(L.cy + L.ry * s).toFixed(1)}px, 0) translate(-50%, -50%) scale(${(.55 + .45 * d).toFixed(3)})`; n.style.zIndex = d > .52 ? 6 : 1; n.style.opacity = (.4 + .6 * d).toFixed(2); });
-    const go = (i, dir) => {
-      i = (i + N) % N; if (i === cur) return;
-      const prev = cur; cur = i; let step = i - prev; if (Math.abs(step) > N / 2) step -= Math.sign(step) * N; dir = dir || Math.sign(step);
-      nodes.forEach((n, k) => n.setAttribute('aria-pressed', String(k === i))); panels.forEach((p, k) => { p.hidden = k !== i; }); count.textContent = i + 1;
-      const target = Math.round((state.a + step / N) * N) / N;
-      shots.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      if (!G || calm.matches || paused) { state.a = target; place(); if (G) { G.killTweensOf(shots); G.set(shots, { clearProps: 'all' }); } return; }
-      G.to(state, { a: target, duration: 1.1, ease: 'power3.inOut', onUpdate: place, overwrite: true });
-      shots.forEach((s, k) => { if (k !== i && k !== prev) { G.killTweensOf(s); G.set(s, { opacity: 0 }); } });
-      G.to(shots[prev], { opacity: 0, xPercent: -26 * dir, yPercent: 8, scale: .7, rotation: -10 * dir, duration: .6, ease: 'power2.in', overwrite: true });
-      G.fromTo(shots[i], { opacity: 0, xPercent: 22 * dir, yPercent: 22, scale: .36, rotation: 16 * dir }, { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, rotation: 0, duration: 1.05, delay: .22, ease: 'power3.out', overwrite: true });
-      G.fromTo(panels[i].children, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .45, stagger: .04, ease: 'power2.out', overwrite: true });
-    };
-    place(); col.classList.add('is-ready');
-    nodes.forEach((n, i) => n.addEventListener('click', () => go(i)));
-    $('[data-prev]', col).addEventListener('click', () => go(cur - 1, -1)); $('[data-next]', col).addEventListener('click', () => go(cur + 1, 1));
-    col.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1, -1); } else return; if (e.target.classList.contains('col-node')) nodes[cur].focus({ preventScroll: true }); });
-    let sx = null, sy = 0; col.addEventListener('pointerdown', e => { sx = e.target.closest('a, .col-nav') ? null : e.clientX; sy = e.clientY; }); addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(e.clientY - sy) * 1.4) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); sx = null; });
-    new ResizeObserver(() => { L = layout(); place(); }).observe(col);
-    if (G && ST) G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => { G.fromTo('.col-products', { scale: .8, yPercent: 14 }, { scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: col, start: 'top bottom', end: 'top top', scrub: .5 } }); });
-  }
-
   // idle CSS motion only runs while its scene is on screen
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-near', e.isIntersecting)), { rootMargin: '10%' });
-  $$('.jr-stage, .col-stage').forEach(e => io.observe(e));
-  try { if (sessionStorage.getItem('m-paused')) setPaused(true); } catch { /* private mode */ }
-  toggle?.addEventListener('click', () => setPaused(!paused));
+  $$('.jr-stage').forEach(e => io.observe(e));
 })();
