@@ -21,7 +21,7 @@ import { hero, heroPreload, journey, collection, labelHeroPhoto, labelPreload } 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(OUT, 'dist');
 const written = [];
-const V = '20261223'; // asset version for cache busting
+const V = '20261224'; // asset version for cache busting
 // Public origin for canonical, og:image, breadcrumbs and the sitemap.
 // TO CONFIRM: the production domain. Override with SITE_URL=https://… npm run build
 const SITE = (process.env.SITE_URL || 'https://merchantora.in').replace(/\/$/, '');
@@ -314,11 +314,12 @@ ${journey({ img, r })}
       <h2 id="hq-h" data-split>Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em></h2>
       <p class="rv">Quality is managed across sourcing, inspection, testing, verification and shipment, so the agreed specification remains visible throughout the order.</p>
     </div>
-    <figure class="hq__lead rv-img">${img('', 'sorting-line', 'Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches', { sizes: '(max-width:900px) 100vw, 54vw' })}</figure>
+    <figure class="hq__lead rv-img">${img('', 'sorting-line', 'Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches', { sizes: '(max-width:900px) 100vw, (max-width:1500px) 54vw, 740px' })}</figure>
     <div class="hq__pair">
-      <figure class="hq__detail rv">${img('', 'inspection', 'Gloved hands picking through black peppercorns on a white inspection tray', { sizes: '(max-width:900px) 56vw, 24vw' })}</figure>
-      <p class="hq__note rv" style="--d:.1s"><span>Representative images</span>Sorting at scale, then a closer look by hand.</p>
+      <figure class="hq__inspect rv-img">${img('', 'inspection', 'Gloved hands picking through black peppercorns on a white inspection tray', { sizes: '(max-width:900px) 84vw, (max-width:1500px) 27vw, 370px' })}</figure>
+      <figure class="hq__spice rv-img">${img('', 'nutmeg-mace-macro', 'Close view of a whole nutmeg beside one still wrapped in red mace', { sizes: '(max-width:900px) 84vw, (max-width:1500px) 27vw, 370px' })}</figure>
     </div>
+    <p class="hq__note rv"><span>Representative images</span>Sorting at scale, then a closer look by hand.</p>
     <div class="hq__act">
       <ol class="qhero__line rv" aria-label="Five stages">${['Source', 'Inspect', 'Test', 'Verify', 'Ship'].map((t, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${t}</li>`).join('')}</ol>
       <a class="btn btn--gold rv" href="quality.html">Explore quality ${arrow}</a>

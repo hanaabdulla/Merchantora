@@ -52,7 +52,7 @@ Supplied by Merchantora on 22 December 2026 (masters in `source-images/supplied/
 |---|---|
 | `hero-spice-arrangement.png` (1254 px square) | Homepage hero (`public/assets/hero/arrangement-*`). Upscaled 2x to `source-images/hero/arrangement.jpg` (Lanczos, sharpened; compared with a MetalFX spatial upscale, which looked waxier) so it stays sharp on 2x screens |
 | `collection-packaging.jpg` (1672 x 941) | Private Label hero (`public/assets/hero/packaging-*`), upscaled the same way to `source-images/hero/packaging.jpg` |
-| `sorting-line.jpg` | Homepage quality section, lead picture ("Representative images" note); `hands-cloves-nutmeg.jpg` was used there until 23 December 2026 and is no longer shown |
+| `sorting-line.jpg` | Homepage quality section, lead picture ("Representative images" note), with `inspection.jpg` and `nutmeg-mace-macro.jpg` as the pair beneath it; `hands-cloves-nutmeg.jpg` was used there until 23 December 2026 and is no longer shown |
 | `hero-cardamom-sack.jpg` | Earlier homepage hero; built plates archived in `source-footage/hero-plates-archive/` |
 | `flatlay-wood.jpg` | Not used: cinnamon dominates it |
 | `pepper-macro.jpg`, `cardamom-pile.jpg`, `cloves-macro.jpg` | Quality sample board |

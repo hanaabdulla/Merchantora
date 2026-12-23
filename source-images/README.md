@@ -11,7 +11,7 @@ Master files for every photograph and cutout on the site. Nothing here is served
 | kerala-harvest | Homepage "Merchantora approach" | Supplied by Merchantora |
 | origin-harvest | Not currently used (was Sourcing CTA) | Supplied by Merchantora |
 | harvest-hands | Not currently used (was Sourcing split inset) | Supplied by Merchantora |
-| nutmeg-mace-macro | Not currently used | Supplied by Merchantora, December 2026 |
+| nutmeg-mace-macro | Homepage quality section (representative) | Supplied by Merchantora, December 2026 |
 | origin-forest, origin-pepper-vine, origin-chilli-harvest, origin-collection | Sourcing "origin atlas" (representative). origin-collection is not currently used: it is a generated scene and shows spices outside the range | Supplied by Merchantora, December 2026. Masters were colour-graded once (muted saturation, slight warm shift) so the four match |
 | spices-dark | Quality hero, About CTA | Supplied by Merchantora |
 | basket-spread | About hero, Products CTA | Supplied by Merchantora |
