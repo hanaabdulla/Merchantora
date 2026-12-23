@@ -3,5 +3,37 @@
   "framework": null,
   "installCommand": "echo \"No install needed: scripts/build.mjs uses only Node built-ins\"",
   "buildCommand": "node scripts/build.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/solutions.html",
+      "destination": "/sourcing.html",
+      "permanent": true
+    },
+    {
+      "source": "/markets.html",
+      "destination": "/export.html",
+      "permanent": true
+    },
+    {
+      "source": "/insight-cardamom.html",
+      "destination": "/insights.html",
+      "permanent": true
+    },
+    {
+      "source": "/insight-kerala.html",
+      "destination": "/insights.html",
+      "permanent": true
+    },
+    {
+      "source": "/insight-pepper.html",
+      "destination": "/insights.html",
+      "permanent": true
+    },
+    {
+      "source": "/insight-port.html",
+      "destination": "/insights.html",
+      "permanent": true
+    }
+  ]
 }

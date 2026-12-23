@@ -57,3 +57,5 @@ Images: `npm run images` regenerates every WebP in `assets/img/` and the size ma
 ## Enquiries
 
 There is no backend. The enquiry form validates input, then opens the visitor's email app (to info@merchantora.in) or WhatsApp with the enquiry pre-filled. To collect submissions server-side instead, point the form at a form service and keep the existing validation.
+
+Old addresses: `vercel.json` redirects the pages that existed only on the previous merchantora.in site (solutions, markets and four insight articles) to their nearest page here.
