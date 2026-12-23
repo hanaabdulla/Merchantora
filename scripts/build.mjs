@@ -21,7 +21,7 @@ import { hero, heroPreload, journey, collection, labelHeroPhoto, labelPreload } 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(OUT, 'dist');
 const written = [];
-const V = '20261222'; // asset version for cache busting
+const V = '20261223'; // asset version for cache busting
 // Public origin for canonical, og:image, breadcrumbs and the sitemap.
 // TO CONFIRM: the production domain. Override with SITE_URL=https://… npm run build
 const SITE = (process.env.SITE_URL || 'https://merchantora.in').replace(/\/$/, '');
@@ -497,37 +497,32 @@ ${phero(r, { variant: 'full', eyebrow: 'Sourcing', title: 'Sourced where <em cla
   <div class="wrap">
     <div class="atlas__head">
       <div class="atlas__title"><span class="eyebrow">Origin-first sourcing</span><h2 id="o-h" data-split>Many spices. <em class="accent">Many landscapes.</em></h2></div>
-      <p class="lead rv">Whole spices come from forest understorey, climbing vines, orchard trees and open fields. Sourcing begins by understanding how each one is grown, harvested and dried, because that shapes what is available and how it performs against a specification.</p>
-      <p class="atlas__note rv" style="--d:.08s">The images in this section are representative. They show how spices grow and are handled in general, and do not depict Merchantora’s sourcing locations, suppliers, people or stock.</p>
+      <div><p class="lead rv">Whole spices come from forest understorey, climbing vines, orchard trees and open fields. Sourcing begins by understanding how each one is grown, harvested and dried, because that shapes what is available and how it performs against a specification.</p><p class="atlas__note rv" style="--d:.08s">The images in this section are representative. They show how spices grow and are handled in general, and do not depict Merchantora’s sourcing locations, suppliers, people or stock.</p></div>
     </div>
-    <div class="atlas__pair">
-      <figure class="atlas__plate atlas__plate--wide atlas__plate--forest">
-        <div class="atlas__img rv-img">${img(r, 'origin-forest', 'Low spice plants growing beneath tall evergreen trees, lit by late sun', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 60vw, 860px' })}</div>
-        <figcaption><b>Cultivation</b><span>Cardamom grows in the filtered shade of evergreen forest.</span></figcaption>
-      </figure>
-      <figure class="atlas__plate atlas__plate--narrow atlas__plate--chilli">
-        <div class="atlas__img rv-img">${img(r, 'origin-chilli-harvest', 'Hands tossing red chillies above a field of chillies laid out to dry', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 40vw, 600px' })}</div>
-        <figcaption><b>Harvest</b><span>Red chillies are picked, then sun-dried in the open.</span></figcaption>
-      </figure>
-    </div>
-    <div class="atlas__body">
-      <h3 class="rv">Different crops. <em class="accent">One agreed specification.</em></h3>
-      <ul class="atlas__facts rv" style="--d:.08s">${[['Supplier relationships', 'Long-term relationships create better visibility into supply and quality.'], ['Seasonality', 'Harvest timing and crop conditions influence availability and commercial decisions.'], ['Traceability', 'Records and lot information support clearer supply visibility.']].map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul>
-    </div>
-    <div class="atlas__pair atlas__pair--mirror">
-      <figure class="atlas__plate atlas__plate--narrow atlas__plate--nutmeg">
-        <div class="atlas__img rv-img">${img(r, 'nutmeg-mace-macro', 'A whole nutmeg beside one still wrapped in bright red mace', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 40vw, 600px' })}</div>
-        <figcaption><b>Natural forms</b><span>Nutmeg is the seed. Mace is the red lace that wraps it.</span></figcaption>
-      </figure>
-      <figure class="atlas__plate atlas__plate--wide atlas__plate--vine">
-        <div class="atlas__img rv-img">${img(r, 'origin-pepper-vine', 'Spikes of green and ripening red peppercorns hanging from a pepper vine', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 60vw, 860px' })}</div>
-        <figcaption><b>The crop</b><span>Black pepper ripens in long spikes on climbing vines.</span></figcaption>
-      </figure>
+    <div class="atlas__feature">
+        <figure class="atlas__plate atlas__plate--forest">
+          <div class="atlas__img rv-img"><span class="atlas__drift" data-parallax=".1">${img(r, 'origin-forest', 'Low spice plants growing beneath tall evergreen trees, lit by late sun', { sizes: '(max-width:700px) 100vw, (max-width:1500px) 60vw, 860px' })}</span></div>
+          <figcaption><b>Cultivation</b><span>Cardamom grows in the filtered shade of evergreen forest.</span></figcaption>
+        </figure>
+      <div class="atlas__side">
+        <figure class="atlas__plate atlas__plate--chilli">
+          <div class="atlas__img rv-img">${img(r, 'origin-chilli-harvest', 'Hands tossing red chillies above a field of chillies laid out to dry', { sizes: '(max-width:700px) 54vw, (max-width:1500px) 32vw, 430px' })}</div>
+          <figcaption><b>Harvest</b><span>Red chillies are picked, then sun-dried in the open.</span></figcaption>
+        </figure>
+        <figure class="atlas__plate atlas__plate--vine">
+          <div class="atlas__img rv-img">${img(r, 'origin-pepper-vine', 'Spikes of green and ripening red peppercorns hanging from a pepper vine', { sizes: '(max-width:700px) 118vw, (max-width:1500px) 40vw, 560px' })}</div>
+          <figcaption><b>The crop</b><span>Black pepper ripens in long spikes on climbing vines.</span></figcaption>
+        </figure>
+      </div>
+      <div class="atlas__body">
+        <h3 class="rv">Different crops. <em class="accent">One agreed specification.</em></h3>
+        <ul class="atlas__facts">${[['Supplier relationships', 'Long-term relationships create better visibility into supply and quality.'], ['Seasonality', 'Harvest timing and crop conditions influence availability and commercial decisions.'], ['Traceability', 'Records and lot information support clearer supply visibility.']].map(([b, t], i) => `<li class="rv" style="--d:${i * .07}s"><b>${b}</b><span>${t}</span></li>`).join('')}</ul>
+        <a class="link rv" href="${r}products.html">Explore the ten spices ${arrow}</a>
+      </div>
     </div>
     <div class="atlas__crops rv">
       <div class="atlas__crops-head"><h3>The range, by how it grows</h3><p>Pods, berries, buds, bark and seeds: each spice is dried and handled in its own way.</p></div>
       <dl>${[['Forest shade', ['cardamom']], ['Vines &amp; trees', ['black-pepper', 'cloves', 'nutmeg-mace', 'cassia', 'star-anise']], ['Open fields', ['red-chilli', 'cumin', 'coriander']], ['Rhizomes', ['dry-ginger']]].map(([t, slugs]) => `<div><dt>${t}</dt><dd><ul>${slugs.map(sl => { const c = cutouts[sl]; return `<li><a href="${r}products/${sl}.html"><img src="${r}assets/img/range-${sl}-240.webp" width="240" height="${Math.round(240 * c.h / c.w)}" alt="" loading="lazy" decoding="async"><span>${esc(bySlug[sl].name)}</span></a></li>`; }).join('')}</ul></dd></div>`).join('')}</dl>
-      <a class="link" href="${r}products.html">Explore the ten spices ${arrow}</a>
     </div>
   </div>
 </section>

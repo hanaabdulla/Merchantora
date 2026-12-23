@@ -583,87 +583,91 @@ em.accent, .accent { font-style: normal; color: var(--gold); }
 }
 
 /* ---------- SOURCING ORIGIN ATLAS ----------
-   One 12-column grid. Two photographic pairs, 8 + 4 then mirrored 4 + 8, share the
-   same outer margins and gutter. Each pair has one image height and one caption line
-   (subgrid), so nothing overlaps or drifts. --group is the only space between groups. */
-.atlas { --gap: clamp(20px, 2.4vw, 32px); --group: clamp(56px, 6.6vw, 96px); padding: var(--section) 0; }
-.atlas__head, .atlas__pair, .atlas__body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-.atlas__head { row-gap: clamp(20px, 2.2vw, 30px); align-items: start; margin-bottom: clamp(36px, 4.4vw, 64px); }
-.atlas__title { grid-column: 1 / -1; }
+   Two interlocking columns on a 12-column grid. Left (8): the forest, then the copy.
+   Right (4): the harvest, then the crop. The left column sets the height; the harvest
+   photograph takes up whatever the right column has left, so both always end on the
+   same line and no space opens under a shorter image. */
+.atlas { --gap: clamp(20px, 2.4vw, 32px); --step: clamp(28px, 3vw, 44px); padding: calc(var(--section) * .85) 0 calc(var(--section) * .8); }
+.atlas__head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; margin-bottom: clamp(32px, 3.4vw, 48px); }
 .atlas__head h2 .accent { display: block; }
-.atlas__head .lead { grid-column: 1 / 9; max-width: 60ch; margin: 0; }
-.atlas__note { grid-column: 9 / -1; margin: 5px 0 0; font-size: .86rem; line-height: 1.6; color: var(--ink-3); }
-.atlas__pair { grid-template-rows: auto auto; }
-.atlas__plate { margin: 0; grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; }
-.atlas__plate--wide { grid-column: 1 / 9; }
-.atlas__plate--narrow { grid-column: 9 / -1; }
-.atlas__pair--mirror .atlas__plate--narrow { grid-column: 1 / 5; }
-.atlas__pair--mirror .atlas__plate--wide { grid-column: 5 / -1; }
+.atlas__head .lead { margin: 0; max-width: none; text-wrap: balance; }
+.atlas__note { margin: 14px 0 0; font-size: .86rem; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
+.atlas__feature { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: var(--step) var(--gap); }
+.atlas__plate { margin: 0; }
+.atlas__plate--forest { grid-column: 1 / 9; grid-row: 1; }
+.atlas__body { grid-column: 1 / 9; grid-row: 2; }
+.atlas__side { grid-column: 9 / -1; grid-row: 1 / 3; display: flex; flex-direction: column; gap: var(--step); }
 .atlas__img { position: relative; overflow: hidden; background: var(--placeholder); }
 .atlas__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* the wide image sets the height of its pair; the narrow one fills it */
+.atlas__drift { position: absolute; inset: -12px 0; }
 .atlas__plate--forest .atlas__img { aspect-ratio: 3 / 2; }
-.atlas__plate--vine .atlas__img { aspect-ratio: 15 / 8; }
 .atlas__plate--forest .atlas__img img { object-position: 50% 60%; }
-.atlas__plate--chilli .atlas__img img { object-position: 62% 30%; }
-.atlas__plate--nutmeg .atlas__img img { object-position: 42% 50%; }
-.atlas__plate figcaption { margin-top: 14px; font-size: .95rem; line-height: 1.5; color: var(--ink-2); }
-.atlas__plate figcaption span { display: block; text-wrap: balance; }
+.atlas__plate--chilli { flex: 1; display: flex; flex-direction: column; }
+.atlas__plate--chilli .atlas__img { flex: 1; min-height: 240px; }
+.atlas__plate--chilli .atlas__img img { object-position: 62% 12%; }
+.atlas__plate--vine .atlas__img { aspect-ratio: 4 / 3; }
+.atlas__plate--vine .atlas__img img { object-position: 16% 50%; }
+.atlas__plate figcaption { margin-top: 12px; font-size: .95rem; line-height: 1.5; color: var(--ink-2); }
 .atlas__plate figcaption b { display: block; margin-bottom: 2px; font: 400 1.15rem/1.35 var(--display); color: var(--gold); }
-@supports not (grid-template-rows: subgrid) {
-  .atlas__plate { grid-row: auto; display: block; }
-  .atlas__plate--narrow .atlas__img { aspect-ratio: 5 / 7; }
-  .atlas__pair--mirror .atlas__plate--narrow .atlas__img { aspect-ratio: 8 / 9; }
-}
-/* copy between the pairs: the facts start on the same edge as the pepper photograph below */
-.atlas__body { margin: var(--group) 0; align-items: start; }
-.atlas__body h3 { grid-column: 1 / 5; font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.14; }
-.atlas__body h3 .accent { display: block; }
-.atlas__facts { grid-column: 5 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
-.atlas__facts li { padding-top: 16px; border-top: 1px solid var(--line); }
-.atlas__facts b { display: block; font: 400 1.15rem/1.25 var(--display); margin-bottom: 8px; }
+.atlas__plate figcaption span { display: block; text-wrap: balance; }
+/* same reveal as the rest of the site; the pair opens a beat apart and text arrives sooner, so no dark band waits on the scroll */
+.js .atlas__plate--chilli .rv-img, .js .atlas__plate--chilli .rv-img img { transition-delay: .12s; }
+.js .atlas .rv { transition-duration: .8s; transform: translateY(22px); }
+.js .atlas .rv.in { transform: none; }
+.atlas__body h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); line-height: 1.14; }
+.atlas__facts { list-style: none; margin: 22px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+.atlas__facts li { padding-top: 14px; border-top: 1px solid var(--line); }
+.atlas__facts b { display: block; font: 400 1.15rem/1.25 var(--display); margin-bottom: 6px; }
 .atlas__facts span { display: block; color: var(--ink-2); font-size: .95rem; }
-.atlas__crops { margin-top: var(--group); }
-.atlas__crops-head { display: flex; flex-wrap: wrap; gap: 8px var(--gap); align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+.atlas__crops { margin-top: clamp(44px, 4.6vw, 68px); }
+.atlas__crops-head { display: flex; flex-wrap: wrap; gap: 8px var(--gap); align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
 .atlas__crops-head h3 { font-size: var(--fs-h3); }
 .atlas__crops-head p { margin: 0; color: var(--ink-2); font-size: .95rem; }
-.atlas__crops > .link { margin-top: 28px; }
 /* the four growing groups read across as one specimen strip */
 .atlas__crops dl { margin: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 2.7fr) minmax(0, 1.5fr) minmax(0, .75fr); border-bottom: 1px solid var(--line); }
 .atlas__crops dl > div { display: flex; flex-direction: column; gap: 18px; padding: 22px clamp(16px, 2vw, 28px) 26px; border-left: 1px solid var(--line); }
 .atlas__crops dl > div:first-child { border-left: 0; padding-left: 0; }
 .atlas__crops dt { font: 400 1.15rem/1.25 var(--display); }
 .atlas__crops dd { margin: 0; }
-.atlas__crops dd ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px clamp(12px, 1.4vw, 22px); }
-.atlas__crops dd a { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-2); font-size: .8rem; text-decoration: none; transition: color .4s var(--ease); }
-.atlas__crops dd img { height: 46px; width: auto; max-width: 84px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); transition: transform .6s var(--ease); }
+.atlas__crops dd ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, max-content); gap: clamp(10px, 1.3vw, 18px); } /* one line per group, never a stray second row */
+.atlas__crops dd a { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-2); font-size: .8rem; line-height: 1.3; text-align: center; text-decoration: none; transition: color .4s var(--ease); }
+.atlas__crops dd img { height: 46px; width: auto; max-width: min(84px, 100%); object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); transition: transform .6s var(--ease); }
 .atlas__crops dd a:hover, .atlas__crops dd a:focus-visible { color: var(--gold); }
 .atlas__crops dd a:hover img, .atlas__crops dd a:focus-visible img { transform: translateY(-3px); }
 @media (max-width: 1100px) {
   .atlas__crops dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
   .atlas__crops dl > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .atlas__crops dl > div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .atlas__body { row-gap: 28px; }
-  .atlas__body h3, .atlas__facts { grid-column: 1 / -1; }
 }
-/* phones: one column inside the page margins; each photograph, then its caption */
+@media (max-width: 900px) {
+  .atlas__facts { grid-template-columns: 1fr; row-gap: 14px; }
+  .atlas__body h3 .accent { display: block; }
+}
+/* phones: the forest runs edge to edge; harvest and crop sit under it as an uneven pair of one height, then the copy */
 @media (max-width: 700px) {
-  .atlas__head, .atlas__body { display: block; }
-  .atlas__head .lead { margin-top: 20px; }
-  .atlas__note { margin-top: 16px; }
-  .atlas__pair { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 40px; }
-  .atlas__pair .atlas__plate { grid-column: 1; grid-row: auto; display: block; }
-  .atlas__plate--vine .atlas__img { aspect-ratio: 3 / 2; }
-  .atlas__pair .atlas__plate--chilli .atlas__img { aspect-ratio: 1; }
-  .atlas__plate--chilli .atlas__img img { object-position: 50% 6%; }
-  .atlas__pair .atlas__plate--nutmeg .atlas__img { aspect-ratio: 5 / 4; }
-  .atlas__plate figcaption { margin-top: 12px; }
-  .atlas__facts { grid-template-columns: 1fr; row-gap: 18px; margin-top: 24px; }
+  .atlas__head { grid-template-columns: 1fr; row-gap: 18px; margin-bottom: 28px; }
+  .atlas__feature { display: block; }
+  .atlas__plate--forest { margin: 0 calc(-1 * var(--gutter)); }
+  .atlas__plate--forest .atlas__img { aspect-ratio: 5 / 4; }
+  .atlas__plate--forest figcaption { padding: 0 var(--gutter); }
+  .atlas__side { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 14px; margin-top: 26px; }
+  .atlas__side .atlas__img { flex: none; min-height: 0; aspect-ratio: auto; height: 64vw; }
+  .atlas__plate--chilli .atlas__img img { object-position: 60% 10%; }
+  .atlas__plate--vine .atlas__img img { object-position: 43% 50%; }
+  .atlas__plate figcaption { font-size: .92rem; line-height: 1.42; }
+  .atlas__side figcaption span { text-wrap: pretty; }
+  .atlas__body { margin-top: 36px; }
+  .atlas__facts { margin: 18px 0 22px; }
   .atlas__crops dl { grid-template-columns: 1fr; }
-  .atlas__crops dl > div { border-left: 0; padding: 18px 0; gap: 12px; }
+  .atlas__crops dl > div { border-left: 0; padding: 16px 0; gap: 12px; }
   .atlas__crops dl > div + div { border-top: 1px solid var(--line); }
 }
-@media (max-width: 520px) { .atlas__crops dd ul { gap: 10px 16px; } .atlas__crops dd img { height: 38px; } }
+/* five even places per row, so the longest group fits on one line and every group shares its columns */
+@media (max-width: 520px) {
+  .atlas__crops dd ul { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .atlas__crops dd a { font-size: .78rem; line-height: 1.25; text-align: center; }
+  .atlas__crops dd img { height: 38px; max-width: 100%; }
+}
 
 /* ---------- CARDAMOM FEATURE ---------- */
 .cfeat { position: relative; overflow: hidden; isolation: isolate; background: var(--espresso-900); color: var(--on-dark); min-height: min(100svh, 940px); display: flex; align-items: center; }

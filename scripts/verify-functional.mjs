@@ -109,7 +109,16 @@ const mreq = []; mp.on('request', r => mreq.push(r.url()));
 await mp.goto(BASE + 'index.html'); await mp.waitForSelector('.shero.is-scroll'); await mp.waitForTimeout(2600);
 check('mobile: loads the phone-size hero photograph and the cut-outs', mreq.some(u => /sh-arrangement-960/.test(u)) && mreq.some(u => /sh-spices/.test(u)) && !mreq.some(u => /sh-arrangement-1672/.test(u)), mreq.filter(u => /hero\//.test(u)).map(u => u.split('/').pop()).join(','));
 check('mobile: the headline and both buttons fit the first screen', await mp.$eval('.shero__ctas', e => e.getBoundingClientRect().bottom <= innerHeight) && await mp.$eval('.shero h1', e => e.getBoundingClientRect().top >= 0));
-check('mobile: journey is a vertical sequence, not pinned', await mp.$eval('.jr-stage', e => !e.classList.contains('is-cinema') && !e.closest('.pin-spacer')));
+check('mobile: journey is the desktop scene, held by the page itself', await mp.$eval('.jr-stage', e => e.classList.contains('is-cinema') && getComputedStyle(e).position === 'sticky' && !e.closest('.pin-spacer')));
+{ // each stop takes the stage in turn, held at the top, with the map and the route between them
+  const at = p => mp.evaluate(async p => { const j = document.querySelector('.journey'), s = document.querySelector('.jr-stage'), top = j.getBoundingClientRect().top + scrollY + s.previousElementSibling.offsetHeight, run = j.offsetHeight - s.previousElementSibling.offsetHeight - s.offsetHeight;
+    scrollTo({ top: top + run * p, behavior: 'instant' }); await new Promise(r => setTimeout(r, 1100)); const o = e => +getComputedStyle(e).opacity * (getComputedStyle(e).visibility === 'visible');
+    return { top: Math.round(s.getBoundingClientRect().top), on: [...document.querySelectorAll('.jr-stop')].findIndex(e => !e.inert), words: [...document.querySelectorAll('.jr-copy')].map(e => +(o(e) * (getComputedStyle(e.parentElement).visibility === 'visible')).toFixed(1)).join(), map: o(document.querySelector('.jr-map')) }; }, p);
+  const seen = []; for (const p of [.05, .35, .645, .95]) seen.push(await at(p)); const between = await at((1 + .95) / 9.1);
+  check('mobile: the four stops take the stage in turn', seen.map(s => s.on).join() === '0,1,2,3' && seen.every((s, i) => s.top === 0 && s.words === [0, 1, 2, 3].map(k => +(k === i)).join()), JSON.stringify(seen));
+  check('mobile: the map shows between stops', between.map > .9, JSON.stringify(between));
+  check('mobile: Skip journey goes on to the next section', await mp.getAttribute('.jr-skip', 'href') === '#quality');
+}
 await mp.goto(BASE + 'products.html');
 await mp.selectOption('[data-family]', 'buds');
 check('mobile products: the family menu filters', (await mp.$$eval('[data-filter-grid] .pcard', cs => cs.filter(c => !c.hidden).length)) === 1);

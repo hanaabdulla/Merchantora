@@ -20,18 +20,23 @@
     const pts = JSON.parse(svg.dataset.map), VB = svg.viewBox.baseVal;
     const mm = G.matchMedia();
 
-    // desktop: one pinned stage. Fly through each landscape, cross the map, arrive at the next.
-    mm.add('(min-width: 901px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)', () => {
+    // One held stage, one timeline, on every screen. Fly through each landscape, cross the map, arrive at the next.
+    // phone: held with position: sticky over a CSS runway (.is-run in cinema.css), because a script pin jumps when the
+    // address bar collapses. The framing and distances differ; the sequence does not.
+    const cinema = phone => () => {
+      const journey = stage.parentElement, skip = $('.jr-skip', stage), back = skip.getAttribute('href');
       stage.classList.add('is-cinema');
+      if (phone) { journey.classList.add('is-run'); skip.setAttribute('href', '#quality'); }
+      const vw = () => phone ? stage.clientWidth : innerWidth, vh = () => phone ? stage.clientHeight : innerHeight;
       const q = (i, s) => $(s, stops[i]);
-      const cam = i => () => { const w = svg.clientWidth, h = w * VB.height / VB.width, [x, y, z] = pts[i]; return { x: innerWidth / 2 - x / VB.width * w * z, y: innerHeight / 2 - y / VB.height * h * z, scale: z }; };
+      const cam = i => () => { const w = svg.clientWidth, h = w * VB.height / VB.width, [x, y, z] = pts[i]; return { x: vw() / 2 - x / VB.width * w * z, y: vh() / 2 - y / VB.height * h * z, scale: z }; };
       const val = (i, k) => () => cam(i)()[k];
       stops.forEach((s, i) => { if (i) G.set(s, { autoAlpha: 0 }); });
       G.set(svg, { x: val(0, 'x'), y: val(0, 'y'), scale: val(0, 'scale'), transformOrigin: '0 0' });
       G.set(mapEl, { autoAlpha: 0 }); G.set(legs, { strokeDasharray: 1, strokeDashoffset: 1 }); G.set(nodes, { opacity: 0 }); G.set(nodes[0], { opacity: 1 });
       const HOLD = 1, GO = 1.7;
       let active = -1; const mark = n => { if (n !== active) { active = n; marks.forEach((m, k) => m.classList.toggle('on', k === n)); stops.forEach((s, k) => s.toggleAttribute('inert', k !== n)); } };
-      const tl = G.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (stops.length * 1.35), pin: true, scrub: .7, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: self => { const t = self.progress * tl.duration(); mark(clamp(Math.floor((t + GO * .42) / (HOLD + GO)), 0, stops.length - 1)); } } });
+      const tl = G.timeline({ defaults: { ease: 'none' }, scrollTrigger: { ...(phone ? { trigger: journey, start: () => 'top+=' + stage.previousElementSibling.offsetHeight + ' top', end: () => '+=' + (journey.offsetHeight - stage.previousElementSibling.offsetHeight - stage.offsetHeight), scrub: .5 } : { trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (stops.length * 1.35), pin: true, scrub: .7, anticipatePin: 1 }), invalidateOnRefresh: true, onUpdate: self => { const t = self.progress * tl.duration(); mark(clamp(Math.floor((t + GO * .42) / (HOLD + GO)), 0, stops.length - 1)); } } });
       mark(0);
       // slow push-in while each landscape is on screen
       const drift = (i, at, from) => tl.fromTo(q(i, '.jr-scene'), { scale: from }, { scale: from + .07, duration: HOLD, immediateRender: false }, at);
@@ -65,15 +70,19 @@
       // hidden stops must start hidden
       stops.slice(1).forEach((_, k) => G.set([q(k + 1, '.jr-copy'), q(k + 1, '.jr-spice'), q(k + 1, '.jr-scene'), q(k + 1, '.jr-notes'), q(k + 1, '.jr-veil')], { opacity: 0 }));
       G.set(dust, { opacity: 0 });
+      const reset = () => { stage.classList.remove('is-cinema'); journey.classList.remove('is-run'); skip.setAttribute('href', back); stops.forEach(s => s.removeAttribute('inert')); };
+      if (phone) return reset;
       // pieces lean away from the pointer
       const bits = $$('.jr-bit', stage).map((b, i) => ({ x: G.quickTo(b, 'x', { duration: 1.4, ease: 'power3' }), y: G.quickTo(b, 'y', { duration: 1.4, ease: 'power3' }), k: 16 + (i % 3) * 16 }));
       const move = e => { if (paused) return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; bits.forEach(b => { b.x(-x * b.k * 2); b.y(-y * b.k * 1.4); }); };
       stage.addEventListener('pointermove', move, { passive: true });
-      return () => { stage.classList.remove('is-cinema'); stage.removeEventListener('pointermove', move); stops.forEach(s => s.removeAttribute('inert')); };
-    });
+      return () => { reset(); stage.removeEventListener('pointermove', move); };
+    };
+    mm.add('(min-width: 901px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)', cinema(false));
+    mm.add('(max-width: 900px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)', cinema(true));
 
-    // phones and tablets: a vertical sequence, no pinning
-    mm.add('(max-width: 900px) and (prefers-reduced-motion: no-preference), (max-height: 519px) and (prefers-reduced-motion: no-preference)', () => {
+    // too short to hold a full scene (a phone on its side): a vertical sequence
+    mm.add('(max-height: 519px) and (prefers-reduced-motion: no-preference)', () => {
       stops.forEach(s => {
         const st = { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true };
         G.fromTo($('.jr-scene__img', s), { scale: 1.22, yPercent: -5 }, { scale: 1.04, yPercent: 5, ease: 'none', scrollTrigger: st });
