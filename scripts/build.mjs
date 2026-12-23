@@ -304,7 +304,7 @@ ${hero({ arrow })}
     </div>
   </div>
 </section>
-${collection({ products, r, pcard, arrow, filters: filterBar(false, false) })}
+${collection({ products, r, arrow })}
 ${journey({ img, r })}
 
 <section class="hq on-dark" id="quality" aria-labelledby="hq-h">
@@ -313,13 +313,15 @@ ${journey({ img, r })}
       <span class="eyebrow">Quality</span>
       <h2 id="hq-h" data-split>Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em></h2>
       <p class="rv">Quality is managed across sourcing, inspection, testing, verification and shipment, so the agreed specification remains visible throughout the order.</p>
+    </div>
+    <figure class="hq__lead rv-img">${img('', 'sorting-line', 'Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches', { sizes: '(max-width:900px) 100vw, 54vw' })}</figure>
+    <div class="hq__pair">
+      <figure class="hq__detail rv">${img('', 'inspection', 'Gloved hands picking through black peppercorns on a white inspection tray', { sizes: '(max-width:900px) 56vw, 24vw' })}</figure>
+      <p class="hq__note rv" style="--d:.1s"><span>Representative images</span>Sorting at scale, then a closer look by hand.</p>
+    </div>
+    <div class="hq__act">
       <ol class="qhero__line rv" aria-label="Five stages">${['Source', 'Inspect', 'Test', 'Verify', 'Ship'].map((t, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${t}</li>`).join('')}</ol>
       <a class="btn btn--gold rv" href="quality.html">Explore quality ${arrow}</a>
-    </div>
-    <div class="hq__media">
-      <figure class="hq__big rv-img">${img('', 'sorting-line', 'Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches', { sizes: '(max-width:900px) 100vw, 52vw' })}<figcaption class="rep">Representative image</figcaption></figure>
-      <figure class="hq__small rv">${img('', 'hands-cloves-nutmeg', 'Hands sorting cloves and nutmeg on a wooden bench', { sizes: '(max-width:900px) 46vw, 20vw' })}<figcaption class="rep">Representative image</figcaption></figure>
-      <figure class="hq__detail rv" style="--d:.15s">${img('', 'pepper-macro', 'Close detail of whole black peppercorns', { sizes: '(max-width:900px) 40vw, 16vw' })}</figure>
     </div>
   </div>
 </section>
@@ -491,13 +493,42 @@ page({
   description: 'Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and supplier capability.',
   body: r => `
 ${phero(r, { variant: 'full', eyebrow: 'Sourcing', title: 'Sourced where <em class="accent">quality begins.</em>', text: 'Strong sourcing starts with strong relationships. Merchantora works closer to origin to understand availability, quality, seasonality and supplier capability.', image: 'cardamom-hills', alt: 'Cardamom pods on a stone ledge above misty hills', focus: '50% 60%', crumbs: ['Sourcing'] })}
-<section class="split bg-base" aria-labelledby="o-h">
-  <div class="split__media"><span data-parallax=".1" style="position:absolute;inset:0">${img(r, 'pepper-plantation', 'A grower harvesting pepper on a hillside plantation', { sizes: '(max-width:900px) 100vw, 50vw' })}</span><p class="rep">Representative image</p><figure class="split__inset rv-img">${img(r, 'harvest-hands', 'Hands holding freshly picked cardamom capsules', { sizes: '280px' })}</figure></div>
-  <div class="split__body">
-    <span class="eyebrow">Origin-first sourcing</span>
-    <h2 id="o-h" data-split>Closer to the people and places <em class="accent">behind the product.</em></h2>
-    <p class="lead rv" style="margin-top:22px">Sourcing begins by understanding where the product comes from, how it is produced, what is available and which supplier relationships can support the requirement.</p>
-    <ul class="ruled rv" style="margin-top:30px">${[['Kerala, India', 'A key origin for premium spices, including black pepper and cardamom.'], ['Supplier relationships', 'Long-term relationships create better visibility into supply and quality.'], ['Seasonality', 'Harvest timing and crop conditions influence availability and commercial decisions.'], ['Traceability', 'Records and lot information support clearer supply visibility.']].map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join('')}</ul>
+<section class="atlas bg-base" aria-labelledby="o-h">
+  <div class="wrap">
+    <div class="atlas__head">
+      <div class="atlas__title"><span class="eyebrow">Origin-first sourcing</span><h2 id="o-h" data-split>Many spices. <em class="accent">Many landscapes.</em></h2></div>
+      <p class="lead rv">Whole spices come from forest understorey, climbing vines, orchard trees and open fields. Sourcing begins by understanding how each one is grown, harvested and dried, because that shapes what is available and how it performs against a specification.</p>
+      <p class="atlas__note rv" style="--d:.08s">The images in this section are representative. They show how spices grow and are handled in general, and do not depict Merchantora’s sourcing locations, suppliers, people or stock.</p>
+    </div>
+    <div class="atlas__pair">
+      <figure class="atlas__plate atlas__plate--wide atlas__plate--forest">
+        <div class="atlas__img rv-img">${img(r, 'origin-forest', 'Low spice plants growing beneath tall evergreen trees, lit by late sun', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 60vw, 860px' })}</div>
+        <figcaption><b>Cultivation</b><span>Cardamom grows in the filtered shade of evergreen forest.</span></figcaption>
+      </figure>
+      <figure class="atlas__plate atlas__plate--narrow atlas__plate--chilli">
+        <div class="atlas__img rv-img">${img(r, 'origin-chilli-harvest', 'Hands tossing red chillies above a field of chillies laid out to dry', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 40vw, 600px' })}</div>
+        <figcaption><b>Harvest</b><span>Red chillies are picked, then sun-dried in the open.</span></figcaption>
+      </figure>
+    </div>
+    <div class="atlas__body">
+      <h3 class="rv">Different crops. <em class="accent">One agreed specification.</em></h3>
+      <ul class="atlas__facts rv" style="--d:.08s">${[['Supplier relationships', 'Long-term relationships create better visibility into supply and quality.'], ['Seasonality', 'Harvest timing and crop conditions influence availability and commercial decisions.'], ['Traceability', 'Records and lot information support clearer supply visibility.']].map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul>
+    </div>
+    <div class="atlas__pair atlas__pair--mirror">
+      <figure class="atlas__plate atlas__plate--narrow atlas__plate--nutmeg">
+        <div class="atlas__img rv-img">${img(r, 'nutmeg-mace-macro', 'A whole nutmeg beside one still wrapped in bright red mace', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 40vw, 600px' })}</div>
+        <figcaption><b>Natural forms</b><span>Nutmeg is the seed. Mace is the red lace that wraps it.</span></figcaption>
+      </figure>
+      <figure class="atlas__plate atlas__plate--wide atlas__plate--vine">
+        <div class="atlas__img rv-img">${img(r, 'origin-pepper-vine', 'Spikes of green and ripening red peppercorns hanging from a pepper vine', { sizes: '(max-width:700px) 92vw, (max-width:1500px) 60vw, 860px' })}</div>
+        <figcaption><b>The crop</b><span>Black pepper ripens in long spikes on climbing vines.</span></figcaption>
+      </figure>
+    </div>
+    <div class="atlas__crops rv">
+      <div class="atlas__crops-head"><h3>The range, by how it grows</h3><p>Pods, berries, buds, bark and seeds: each spice is dried and handled in its own way.</p></div>
+      <dl>${[['Forest shade', ['cardamom']], ['Vines &amp; trees', ['black-pepper', 'cloves', 'nutmeg-mace', 'cassia', 'star-anise']], ['Open fields', ['red-chilli', 'cumin', 'coriander']], ['Rhizomes', ['dry-ginger']]].map(([t, slugs]) => `<div><dt>${t}</dt><dd><ul>${slugs.map(sl => { const c = cutouts[sl]; return `<li><a href="${r}products/${sl}.html"><img src="${r}assets/img/range-${sl}-240.webp" width="240" height="${Math.round(240 * c.h / c.w)}" alt="" loading="lazy" decoding="async"><span>${esc(bySlug[sl].name)}</span></a></li>`; }).join('')}</ul></dd></div>`).join('')}</dl>
+      <a class="link" href="${r}products.html">Explore the ten spices ${arrow}</a>
+    </div>
   </div>
 </section>
 <section class="section bg-raised" aria-labelledby="wf-h">
@@ -512,7 +543,7 @@ ${phero(r, { variant: 'full', eyebrow: 'Sourcing', title: 'Sourced where <em cla
     ${ledger([['Consistency', 'Suppliers assessed around quality and supply performance.'], ['Traceability', 'Records that follow each lot through the supply process.'], ['Relationships', 'Long-term supplier relationships built around clear expectations.']])}
   </div>
 </section>
-${cta(r, { variant: 'split', rep: true, image: 'origin-harvest', alt: 'A grower harvesting cardamom on a hillside plantation', eyebrow: 'Start with the requirement', title: 'Tell us what you need <em class="accent">and where it’s going.</em>', text: 'Product, grade, volume, timing and destination. We move from your requirement to suitable origin supply.' })}`,
+${cta(r, { variant: 'type', eyebrow: 'Start with the requirement', title: 'Tell us what you need <em class="accent">and where it’s going.</em>', text: 'Product, grade, volume, timing and destination. We move from your requirement to suitable origin supply.' })}`,
 });
 
 page({

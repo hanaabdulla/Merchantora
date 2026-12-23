@@ -9,8 +9,10 @@ Master files for every photograph and cutout on the site. Nothing here is served
 | hero-origin | Homepage hero | Supplied by Merchantora |
 | b-&lt;product&gt; | Product cards (homepage, products page, related products) | Cropped from one supplied set of ten bowls (same bowls, light and surface), 640 px square |
 | kerala-harvest | Homepage "Merchantora approach" | Supplied by Merchantora |
-| origin-harvest | Sourcing CTA | Supplied by Merchantora |
-| harvest-hands | Sourcing split | Supplied by Merchantora |
+| origin-harvest | Not currently used (was Sourcing CTA) | Supplied by Merchantora |
+| harvest-hands | Not currently used (was Sourcing split inset) | Supplied by Merchantora |
+| nutmeg-mace-macro | Sourcing "origin atlas" (representative) | Supplied by Merchantora, December 2026 |
+| origin-forest, origin-pepper-vine, origin-chilli-harvest, origin-collection | Sourcing "origin atlas" (representative). origin-collection is not currently used: it is a generated scene and shows spices outside the range | Supplied by Merchantora, December 2026. Masters were colour-graded once (muted saturation, slight warm shift) so the four match |
 | spices-dark | Quality hero, About CTA | Supplied by Merchantora |
 | basket-spread | About hero, Products CTA | Supplied by Merchantora |
 | flatlay | Products hero | Supplied by Merchantora |

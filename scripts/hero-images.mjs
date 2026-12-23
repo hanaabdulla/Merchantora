@@ -18,6 +18,8 @@ const plates = {
   // supplied by Merchantora, December 2026; masters upscaled 2x (Lanczos, sharpened) from the supplied files, see docs/hero.md
   // homepage: the spice portfolio, arranged in bowls and loose
   arrangement: { widths: [1100, 2000], q: 58, crisp: true, oval: [.5, .52, .44, .42], sat: .96, mul: [1.02, 1, .96] },
+  // homepage, from 23 December 2026: the same arrangement composed as one wide plate on a forest-green table (scripts/hero-table.mjs)
+  table: { widths: [1800, 3000], q: 60, crisp: true, oval: [.68, .5, .3, .52], sat: 1, mul: [1, 1, 1] },
   // private label: unbranded kraft pouches and jars
   packaging: { widths: [1400, 2800], oval: [.66, .62, .4, .38], sat: .94, mul: [1.03, 1, .95] },
   'cardamom-sack': { widths: [1000, 1672], oval: [.67, .66, .33, .34], sat: .86, mul: [1.07, .99, .88] },

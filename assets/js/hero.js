@@ -104,7 +104,7 @@
   // at: where the spice sits on screen. focal: the matching point in the photograph.
   // width: photograph width. rot in radians. reach: radius of the light.
   const compose = (i, w, h) => {
-    const s = cfg.spices[i], T = tall(), v = T ? s.tall : s.wide, u = T ? Math.min(w, h * .62) : Math.max(h * 1.45, w * .82);
+    const s = cfg.spices[i], T = tall(), v = T ? s.tall : s.wide, u = T ? Math.min(w, h * .62) : v.cover ? Math.max(w, h * s.aspect) : Math.max(h * 1.45, w * .82); // cover: the plate fills the frame
     return { at: [v.at[0] * w, (v.at[1] - (T && w / h > .53 && w / dpr < 480 ? .05 : 0)) * h], focal: v.focal, width: v.width * u, rot: (v.rot || 0) * Math.PI / 180, flip: v.flip ? -1 : 1, reach: (v.reach || 1) * (T ? Math.min(w * .78, h * .42) : Math.min(w * .44, h * .82)), light: [.16, -.2], unit: T ? w : h };
   };
 
@@ -121,7 +121,7 @@
     const c = compose(i, W, H), { p, u } = P; gl.useProgram(p); gl.bindVertexArray(vao);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.tex.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, A.depth.t); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uDepth, 1);
     const L = light(c, age, sweep);
-    gl.uniform2f(u.uEdge, ...(cfg.spices[i].edge || [.2, .16])); gl.uniform2f(u.uRes, W, H); const dr = (cfg.spices[i].drift || 0) * c.unit * (1 - smooth(Math.min(1, age / 26))); // a slow camera track that settles on the composition
+    gl.uniform2f(u.uEdge, ...((tall() ? cfg.spices[i].tall : cfg.spices[i].wide).edge || cfg.spices[i].edge || [.2, .16])); gl.uniform2f(u.uRes, W, H); const dr = (cfg.spices[i].drift || 0) * c.unit * (1 - smooth(Math.min(1, age / 26))); // a slow camera track that settles on the composition
     gl.uniform2f(u.uAt, c.at[0] + dr - S.px * W * .006, c.at[1] - S.py * H * .006 + S.scroll * H * .1); gl.uniform2f(u.uFocal, ...c.focal);
     gl.uniform2f(u.uPar, (S.px * .012 + Math.sin(age * .32 + i) * .011) * c.flip, S.py * .01 + Math.cos(age * .27 + i) * .008);
     gl.uniform1f(u.uWidth, c.width * zoom); gl.uniform1f(u.uAspect, A.tex.w / A.tex.h); gl.uniform1f(u.uRot, c.rot + Math.sin(age * .17) * .03); gl.uniform1f(u.uFlip, c.flip); gl.uniform1f(u.uBlur, blur * c.unit * .03); gl.uniform1f(u.uTexW, A.tex.w); gl.uniform1f(u.uSeed, S.t % 7); gl.uniform1f(u.uAmb, .05 * Math.min(1, exp));
@@ -131,7 +131,7 @@
   // the lamp comes in from the upper right and travels slowly across the spice
   const light = (c, age, sweep) => { const a = age * .2; return [c.at[0] + (c.light[0] + Math.cos(a) * .12) * c.reach + (1 - sweep) * c.reach * .855 + S.px * W * .02, c.at[1] + (c.light[1] + Math.sin(a) * .08) * c.reach - (1 - sweep) * c.reach * 1.1 + S.py * H * .02]; };
   const draw = () => {
-    gl.viewport(0, 0, W, H); gl.clearColor(.051, .035, .024, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.viewport(0, 0, W, H); gl.clearColor(...(cfg.clear || [.051, .035, .024]), 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     const I = S.intro / INTRO, x = S.change / CHANGE, dim = 1 - S.scroll * .75, push = 1 + (cfg.spices[S.cur].push || 0) * smooth(S.since / 32), settle = (1 + .07 * Math.exp(-S.since * .22)) * push;
     const inT = smooth((x - .22) / .78), introZoom = I < 1 ? 1 + .85 * (1 - out(I)) : 1;
     if (S.prev >= 0 && x < .8) drawPlate(S.prev, 1.0 + .42 * inn(x / .8), 1.15 * inn(x / .7), (1 - smooth(x / .74)) * dim, S.sincePrev + S.change, 1);
@@ -150,12 +150,13 @@
       gl.uniform1f(F.u.uSize, d); gl.uniform1f(F.u.uBlur, f.soft * (T ? W * .03 : H * .022)); gl.uniform1f(F.u.uAlpha, alpha); gl.uniform1f(F.u.uTexW, f.tex.w);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    if (cfg.dust === false) return;
     gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(D.p); gl.bindVertexArray(dustVao); gl.uniform2f(D.u.uRes, W, H); gl.uniform1f(D.u.uT, S.t); gl.uniform1f(D.u.uPx, dpr); gl.uniform1f(D.u.uDrift, S.travel * .25); gl.uniform2f(D.u.uLight, ...Lx); gl.uniform1f(D.u.uReach, c.reach * 1.2); gl.uniform1f(D.u.uExp, vis);
     gl.drawArrays(gl.POINTS, 0, T ? 28 : DUST);
   };
 
   /* --------------------------------------------------------------- chapters */
-  const label = i => { const s = cfg.spices[i]; tabs.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (now.dataset.i !== String(i)) { now.dataset.i = i; now.href = s.href; now.querySelector('b').textContent = s.name; now.querySelector('i').textContent = s.latin; if (now.animate && moving()) now.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' }); } };
+  const label = i => { const s = cfg.spices[i]; tabs.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (now && now.dataset.i !== String(i)) { now.dataset.i = i; now.href = s.href; now.querySelector('b').textContent = s.name; now.querySelector('i').textContent = s.latin; if (now.animate && moving()) now.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' }); } };
   const moving = () => !paused && !calm.matches;
   const many = cfg.spices.length > 1;
   let wanted = 0;

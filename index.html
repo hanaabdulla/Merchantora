@@ -17,9 +17,9 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-400.woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="assets/hero/arrangement-1100.webp" media="(max-width: 900px) and (max-aspect-ratio: 4/5)" fetchpriority="low">
-<link rel="preload" as="image" type="image/webp" href="assets/hero/arrangement-2000.webp" media="(min-width: 901px), (min-aspect-ratio: 4/5)" fetchpriority="low">
-<script src="assets/js/hero.js" defer></script>
+<link rel="preload" as="image" type="image/webp" href="assets/hero/sh-arrangement-960.webp" media="(max-width: 900px) and (max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/hero/sh-arrangement-1672.webp" media="(min-width: 901px), (min-aspect-ratio: 4/5)" fetchpriority="high">
+<script src="assets/js/spice-hero.js" defer></script>
 <script src="assets/js/vendor/gsap.min.js" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/home.js" defer></script>
@@ -52,22 +52,23 @@
 <main id="main">
 
 
-<section class="chero chero--home on-dark" aria-labelledby="hero-h" data-spices='{"base":"assets/hero/","still":{"media":"(max-width: 900px) and (max-aspect-ratio: 4/5)","tall":"still-tall-780.webp","wide":"still-wide-1920.webp"},"spices":[{"name":"The collection","latin":"Ten whole spices","slug":"products","href":"products.html","file":"arrangement","light":0.84,"push":0.045,"drift":0.035,"edge":[0.2,0.17],"widths":[1100,2000],"wide":{"at":[0.695,0.52],"focal":[0.5,0.5],"width":0.64,"reach":1.1},"tall":{"at":[0.5,0.27],"focal":[0.5,0.5],"width":1.14,"reach":1.1}}],"floats":{"wide":[],"tall":[]}}'>
-  <div class="chero__scene" aria-hidden="true">
-    <noscript><picture><source media="(max-width: 900px) and (max-aspect-ratio: 4/5)" srcset="assets/hero/still-tall-780.webp" width="780" height="1560"><img class="chero__still" src="assets/hero/still-wide-1920.webp" width="1920" height="1080" alt=""></picture></noscript>
-    <canvas class="chero__canvas"></canvas>
-    <div class="chero__shade"></div>
-  </div>
-  <div class="wrap chero__inner">
-    <p class="chero__eyebrow">Merchantora · Kochi, Kerala</p>
-    <h1 id="hero-h"><span>Where the</span> <span>World of Spices</span> <em>Begins.</em></h1>
-    <p class="chero__text">Cardamom, pepper, cloves, star anise, nutmeg and more: exceptional whole spices, and the places they come from.</p>
-    <div class="chero__ctas"><a class="btn btn--gold" href="#products">Explore Our Spices <span class="arr" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="#journey">Discover Their Origins</a></div>
-  </div>
-  <div class="wrap chero__foot">
-    <a class="chero__now" href="products.html"><span class="chero__label">In the picture</span><b>The collection</b> <i>Ten whole spices</i></a>
-    <ul class="chero__names" aria-label="Spices in the picture"><li><a href="products/cardamom.html">Cardamom</a></li><li><a href="products/black-pepper.html">Black pepper</a></li><li><a href="products/cloves.html">Cloves</a></li><li><a href="products/star-anise.html">Star anise</a></li><li><a href="products/nutmeg-mace.html">Nutmeg &amp; mace</a></li><li><a href="products/red-chilli.html">Red chilli</a></li><li><a href="products/cumin.html">Cumin</a></li><li><a href="products/coriander.html">Coriander</a></li></ul>
-    <button class="motion-btn" type="button" aria-pressed="false" aria-label="Pause motion" data-motion-toggle hidden><i aria-hidden="true"></i><span>Pause</span></button>
+<section class="shero on-dark" id="top" aria-labelledby="hero-h" data-spice-hero data-els='{"w":1672,"h":941,"sw":1024,"sh":1953,"els":[[2,1,681,229,603,392,3,3],[1,1,255,642,310,173,510,926],[0,1,697,750,509,121,420,1281],[3,1,805,547,537,268,481,401],[5,1,1441,480,231,125,3,1281],[4,1,1200,57,472,281,3,401],[0,1,1025,360,414,128,535,1123],[1,1,543,504,308,96,3,1531],[2,0,691,493,71,35,367,1846],[2,0,864,563,56,47,72,1697],[2,0,794,442,224,113,3,1412],[2,0,854,459,174,123,240,1281],[2,0,688,347,262,152,3,1123],[2,0,748,347,254,191,3,926],[2,0,830,386,302,110,233,1412],[2,0,1008,258,102,46,248,1697],[2,0,1056,236,127,80,342,1531],[2,0,948,294,338,103,541,1412],[4,0,1653,238,19,82,317,1531],[4,0,1323,191,63,23,201,1926],[4,0,1333,221,129,61,818,1531],[4,0,1401,258,141,69,671,1531],[4,0,1488,64,118,223,408,688],[4,0,1586,101,81,232,3,688],[4,0,1207,204,258,134,271,1123],[4,0,1284,110,312,223,90,688],[4,0,1447,299,140,41,358,1752],[0,0,1215,391,21,16,643,1926],[0,0,1266,406,26,18,581,1926],[0,0,1358,455,42,24,123,1926],[0,0,1271,461,49,26,759,1888],[0,0,1303,452,49,32,3,1888],[0,0,1393,428,39,42,118,1752],[0,0,1362,429,50,41,302,1752],[0,0,1328,424,40,55,636,1633],[0,0,1201,439,29,26,724,1888],[0,0,1185,401,45,41,251,1752],[0,0,1032,450,38,26,680,1888],[0,0,1126,386,31,34,743,1846],[0,0,1070,407,70,57,222,1633],[0,0,1057,446,58,37,639,1800],[0,0,1236,365,73,31,158,1888],[0,0,1204,354,41,19,504,1926],[0,0,1158,348,61,42,51,1752],[0,0,1343,389,56,46,186,1697],[0,0,1270,378,99,44,456,1697],[0,0,1141,422,67,33,780,1846],[0,0,1119,362,129,70,536,1531],[0,0,1218,377,55,73,475,1531],[0,0,1226,412,131,55,499,1633],[0,0,1171,456,104,34,633,1846],[0,0,1105,448,103,40,3,1800],[1,0,645,539,16,19,482,1926],[1,0,683,541,28,19,448,1926],[1,0,770,529,40,39,295,1800],[1,0,740,520,30,34,597,1846],[1,0,683,512,34,38,471,1800],[1,0,710,521,40,40,918,1752],[1,0,622,512,35,37,598,1800],[1,0,650,511,40,37,552,1800],[1,0,583,519,36,31,116,1888],[1,0,587,531,35,37,511,1800],[1,0,568,545,30,29,424,1888],[1,0,589,558,26,24,91,1926],[1,0,758,547,39,39,250,1800],[1,0,723,546,38,32,965,1846],[1,0,686,547,40,40,872,1752],[1,0,647,541,42,42,3,1752],[1,0,609,535,42,42,945,1697],[1,0,808,549,36,35,325,1846],[1,0,797,564,37,38,428,1800],[1,0,769,572,36,36,136,1846],[1,0,735,561,39,40,827,1752],[1,0,703,567,39,40,782,1752],[1,0,666,567,40,40,736,1752],[1,0,630,561,41,42,898,1697],[1,0,599,567,35,36,95,1846],[1,0,577,575,30,30,310,1888],[1,0,550,557,40,40,690,1752],[5,0,1650,568,22,24,63,1926],[5,0,1594,544,22,22,298,1926],[5,0,1433,558,24,18,551,1926],[5,0,1486,554,28,27,535,1888],[5,0,1463,553,24,23,171,1926],[5,0,1524,494,22,22,270,1926],[5,0,1481,501,25,20,387,1926],[5,0,1644,539,28,21,326,1926],[5,0,1611,553,38,38,384,1800],[5,0,1579,520,82,41,163,1752],[5,0,1645,521,27,34,564,1846],[5,0,1633,491,35,36,54,1846],[5,0,1598,491,41,26,633,1888],[5,0,1578,493,34,34,524,1846],[5,0,1575,463,45,36,3,1846],[5,0,1506,471,30,32,929,1846],[5,0,1521,460,33,28,460,1888],[5,0,1547,458,30,27,499,1888],[5,0,1550,478,31,49,3,1697],[5,0,1470,469,32,32,891,1846],[5,0,1498,499,36,36,954,1800],[5,0,1411,503,38,29,380,1888],[5,0,1459,485,26,47,40,1697],[5,0,1422,528,36,36,912,1800],[5,0,1387,572,26,26,601,1888],[5,0,1369,571,24,19,418,1926],[5,0,1378,541,21,20,360,1926],[5,0,1392,540,34,34,484,1846],[5,0,1564,560,24,16,613,1926],[5,0,1520,558,28,29,346,1888],[5,0,1540,528,36,36,870,1800],[5,0,1561,513,24,24,33,1926],[5,0,1445,527,97,35,222,1846],[5,0,1523,582,26,26,569,1888],[5,0,1535,570,107,25,894,1888],[5,0,1476,572,34,34,444,1846],[5,0,1411,571,74,25,814,1888],[0,0,1008,569,26,42,866,1697],[0,0,812,629,97,58,3,1633],[0,0,880,641,52,31,58,1888],[0,0,849,664,65,50,787,1633],[3,0,884,540,241,179,263,926],[1,0,475,730,30,30,274,1888],[1,0,488,710,24,24,3,1926],[1,0,500,686,32,32,853,1846],[1,0,522,665,36,36,828,1800],[1,0,448,686,40,39,204,1800],[1,0,410,693,37,38,341,1800],[1,0,439,701,38,35,178,1846],[1,0,429,720,42,40,642,1752],[1,0,338,684,40,39,158,1800],[1,0,362,748,42,42,818,1697],[1,0,748,666,44,44,406,1697],[1,0,630,682,35,36,787,1800],[1,0,642,691,42,42,770,1697],[1,0,1105,792,40,40,596,1752],[1,0,851,797,36,36,745,1800],[1,0,826,811,42,42,722,1697],[1,0,795,800,40,40,550,1752],[1,0,740,798,40,39,112,1800],[1,0,704,795,36,36,703,1800],[1,0,717,811,31,30,237,1888],[1,0,770,768,40,40,504,1752],[1,0,722,757,46,46,134,1697],[1,0,762,817,42,42,674,1697],[1,0,723,820,44,44,356,1697],[0,0,428,649,107,43,561,1697],[0,0,262,716,133,49,858,1633],[0,0,390,754,99,54,682,1633],[0,0,1141,795,58,55,435,1633],[0,0,997,794,131,56,298,1633],[0,0,871,802,110,57,106,1633],[3,0,1095,616,240,192,532,688]]}'>
+  <div class="shero__stick">
+    <div class="shero__stage" aria-hidden="true">
+      <div class="sh-arr"><img src="assets/hero/sh-arrangement-960.webp" srcset="assets/hero/sh-arrangement-960.webp 960w, assets/hero/sh-arrangement-1672.webp 1672w" sizes="(max-width: 900px) 190vw, 100vw" alt="" fetchpriority="high"></div>
+      <canvas class="sh-scene"></canvas>
+      <div class="shero__shade"></div>
+    </div>
+    <div class="wrap shero__inner">
+      <p class="shero__eyebrow">Spice sourcing &amp; export · Kochi, Kerala</p>
+      <h1 id="hero-h"><span>Where the</span> <span>World of Spices</span> <em>Begins.</em></h1>
+      <p class="shero__text">Cardamom, pepper, cloves, star anise, nutmeg and more: exceptional whole spices, and the places they come from.</p>
+      <div class="shero__ctas"><a class="btn btn--gold" href="#products">Explore Our Spices <span class="arr" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="#journey">Discover Their Origins</a></div>
+    </div>
+    <div class="wrap shero__foot">
+      <ul class="shero__names" aria-label="Explore the spices"><li><a href="products/cardamom.html">Cardamom</a></li><li><a href="products/black-pepper.html">Black pepper</a></li><li><a href="products/cloves.html">Cloves</a></li><li><a href="products/star-anise.html">Star anise</a></li><li><a href="products/nutmeg-mace.html">Nutmeg &amp; mace</a></li><li><a href="products/red-chilli.html">Red chilli</a></li><li><a href="products/cumin.html">Cumin</a></li><li><a href="products/coriander.html">Coriander</a></li></ul>
+      <span class="shero__cue" aria-hidden="true">Scroll</span>
+    </div>
   </div>
 </section>
 <section class="statement" aria-labelledby="st-h">
@@ -81,43 +82,76 @@
   </div>
 </section>
 
-<section class="catalogue bg-paper" id="products" aria-labelledby="products-h">
-  <div class="wrap">
-    <div class="shead catalogue__head"><div><span class="eyebrow">The collection</span><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div><div><p>Carefully sourced whole spices selected for quality, consistency and commercial requirements. Choose a family, then a spice.</p><a class="link" href="products.html">View the full catalogue <span class="arr" aria-hidden="true">→</span></a></div></div>
-    <div class="filters" role="group" aria-label="Filter products">
-  <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>10</sup></button>
-  <button class="chip" type="button" data-filter="berries-fruits" aria-pressed="false">Berries & fruits <sup>3</sup></button><button class="chip" type="button" data-filter="seeds-pods" aria-pressed="false">Seeds & pods <sup>4</sup></button><button class="chip" type="button" data-filter="bark-rhizome" aria-pressed="false">Bark & rhizome <sup>2</sup></button><button class="chip" type="button" data-filter="buds" aria-pressed="false">Flower buds <sup>1</sup></button></div>
-    <div class="pgrid pgrid--5" data-filter-grid><a class="pcard" href="products/black-pepper.html" data-category="berries-fruits" data-regions="" data-search="black pepper bold flavour. global demand.  piper nigrum">
-  <div class="pcard__media" style="view-transition-name:p-black-pepper"><img src="assets/img/b-black-pepper-640.webp" srcset="assets/img/b-black-pepper-320.webp 320w, assets/img/b-black-pepper-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Black Pepper, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Piper nigrum</p><h3>Black Pepper</h3><p>Bold flavour. Global demand.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/cardamom.html" data-category="seeds-pods" data-regions="" data-search="cardamom aromatic and versatile.  elettaria cardamomum">
-  <div class="pcard__media" style="view-transition-name:p-cardamom"><img src="assets/img/b-cardamom-640.webp" srcset="assets/img/b-cardamom-320.webp 320w, assets/img/b-cardamom-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Cardamom, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Elettaria cardamomum</p><h3>Cardamom</h3><p>Aromatic and versatile.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/cassia.html" data-category="bark-rhizome" data-regions="" data-search="cassia rich aroma and value.  cinnamomum cassia">
-  <div class="pcard__media" style="view-transition-name:p-cassia"><img src="assets/img/b-cassia-640.webp" srcset="assets/img/b-cassia-320.webp 320w, assets/img/b-cassia-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Cassia, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Cinnamomum cassia</p><h3>Cassia</h3><p>Rich aroma and value.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/star-anise.html" data-category="berries-fruits" data-regions="" data-search="star anise distinctive flavour profile.  illicium verum">
-  <div class="pcard__media" style="view-transition-name:p-star-anise"><img src="assets/img/b-star-anise-640.webp" srcset="assets/img/b-star-anise-320.webp 320w, assets/img/b-star-anise-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Star Anise, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Illicium verum</p><h3>Star Anise</h3><p>Distinctive flavour profile.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/nutmeg-mace.html" data-category="seeds-pods" data-regions="" data-search="nutmeg &amp; mace premium quality.  myristica fragrans">
-  <div class="pcard__media" style="view-transition-name:p-nutmeg-mace"><img src="assets/img/b-nutmeg-mace-640.webp" srcset="assets/img/b-nutmeg-mace-320.webp 320w, assets/img/b-nutmeg-mace-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Nutmeg &amp; Mace, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Myristica fragrans</p><h3>Nutmeg & Mace</h3><p>Premium quality.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/cloves.html" data-category="buds" data-regions="" data-search="cloves intense, sweet and warming.  syzygium aromaticum">
-  <div class="pcard__media" style="view-transition-name:p-cloves"><img src="assets/img/b-cloves-640.webp" srcset="assets/img/b-cloves-320.webp 320w, assets/img/b-cloves-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Cloves, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Syzygium aromaticum</p><h3>Cloves</h3><p>Intense, sweet and warming.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/dry-ginger.html" data-category="bark-rhizome" data-regions="" data-search="dry ginger sharp, earthy and clean.  zingiber officinale">
-  <div class="pcard__media" style="view-transition-name:p-dry-ginger"><img src="assets/img/b-dry-ginger-640.webp" srcset="assets/img/b-dry-ginger-320.webp 320w, assets/img/b-dry-ginger-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Dry Ginger, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Zingiber officinale</p><h3>Dry Ginger</h3><p>Sharp, earthy and clean.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/red-chilli.html" data-category="berries-fruits" data-regions="" data-search="red chilli colour and heat by grade.  capsicum annuum">
-  <div class="pcard__media" style="view-transition-name:p-red-chilli"><img src="assets/img/b-red-chilli-640.webp" srcset="assets/img/b-red-chilli-320.webp 320w, assets/img/b-red-chilli-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Red Chilli, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Capsicum annuum</p><h3>Red Chilli</h3><p>Colour and heat by grade.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/cumin.html" data-category="seeds-pods" data-regions="" data-search="cumin earthy, nutty seed.  cuminum cyminum">
-  <div class="pcard__media" style="view-transition-name:p-cumin"><img src="assets/img/b-cumin-640.webp" srcset="assets/img/b-cumin-320.webp 320w, assets/img/b-cumin-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Cumin, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Cuminum cyminum</p><h3>Cumin</h3><p>Earthy, nutty seed.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a><a class="pcard" href="products/coriander.html" data-category="seeds-pods" data-regions="" data-search="coriander citrusy, mild and versatile.  coriandrum sativum">
-  <div class="pcard__media" style="view-transition-name:p-coriander"><img src="assets/img/b-coriander-640.webp" srcset="assets/img/b-coriander-320.webp 320w, assets/img/b-coriander-640.webp 640w" sizes="(max-width:680px) 46vw, (max-width:1100px) 30vw, 250px" width="640" height="640" alt="Coriander, whole, in a stoneware bowl" loading="lazy" decoding="async"></div>
-  <div class="pcard__body"><p class="pcard__latin">Coriandrum sativum</p><h3>Coriander</h3><p>Citrusy, mild and versatile.</p><span class="pcard__go" aria-hidden="true">View spice <span class="arr" aria-hidden="true">→</span></span></div>
-</a></div>
+<section class="collection" id="products" aria-labelledby="products-h">
+  <div class="col-stage on-dark" data-collection tabindex="-1">
+    <div class="wrap col-head"><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div>
+    <div class="col-ring" aria-hidden="true"><svg viewBox="-500 -500 1000 1000" preserveAspectRatio="none"><ellipse rx="496" ry="496"/></svg></div>
+    <div class="col-products" aria-hidden="true"><div class="col-product is-on"><img class="" src="assets/spices/product-black-pepper-640.webp" srcset="assets/spices/product-black-pepper-640.webp 640w, assets/spices/product-black-pepper-948.webp 948w" sizes="(max-width: 900px) 86vw, 50vw" width="948" height="706" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-cardamom-640.webp" srcset="assets/spices/product-cardamom-640.webp 640w, assets/spices/product-cardamom-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1302" height="752" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-cassia-640.webp" srcset="assets/spices/product-cassia-640.webp 640w, assets/spices/product-cassia-1137.webp 1137w" sizes="(max-width: 900px) 86vw, 50vw" width="1137" height="760" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-star-anise-640.webp" srcset="assets/spices/product-star-anise-640.webp 640w, assets/spices/product-star-anise-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1329" height="786" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-nutmeg-mace-640.webp" srcset="assets/spices/product-nutmeg-mace-640.webp 640w, assets/spices/product-nutmeg-mace-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1338" height="738" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-cloves-640.webp" srcset="assets/spices/product-cloves-640.webp 640w, assets/spices/product-cloves-1164.webp 1164w" sizes="(max-width: 900px) 86vw, 50vw" width="1164" height="646" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-dry-ginger-640.webp" srcset="assets/spices/product-dry-ginger-640.webp 640w, assets/spices/product-dry-ginger-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1290" height="878" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-red-chilli-640.webp" srcset="assets/spices/product-red-chilli-640.webp 640w, assets/spices/product-red-chilli-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1407" height="826" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-cumin-640.webp" srcset="assets/spices/product-cumin-640.webp 640w, assets/spices/product-cumin-1280.webp 1280w" sizes="(max-width: 900px) 86vw, 50vw" width="1353" height="496" alt="" loading="lazy" decoding="async"></div><div class="col-product"><img class="" src="assets/spices/product-coriander-640.webp" srcset="assets/spices/product-coriander-640.webp 640w, assets/spices/product-coriander-915.webp 915w" sizes="(max-width: 900px) 86vw, 50vw" width="915" height="614" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="col-nodes" role="group" aria-label="Choose a spice"><button type="button" class="col-node" data-i="0" aria-pressed="true" aria-label="Black Pepper"><img class="" src="assets/spices/pepper-2.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="1" aria-pressed="false" aria-label="Cardamom"><img class="" src="assets/spices/cardamom-1.webp" width="340" height="224" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="2" aria-pressed="false" aria-label="Cassia"><img class="" src="assets/spices/cassia-1.webp" width="460" height="355" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="3" aria-pressed="false" aria-label="Star Anise"><img class="" src="assets/spices/star-2.webp" width="460" height="374" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="4" aria-pressed="false" aria-label="Nutmeg &amp; Mace"><img class="" src="assets/spices/nutmeg-3.webp" width="480" height="470" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="5" aria-pressed="false" aria-label="Cloves"><img class="" src="assets/spices/clove-3.webp" width="380" height="231" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="6" aria-pressed="false" aria-label="Dry Ginger"><img class="" src="assets/spices/ginger-1.webp" width="440" height="341" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="7" aria-pressed="false" aria-label="Red Chilli"><img class="" src="assets/spices/chilli-1.webp" width="229" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="8" aria-pressed="false" aria-label="Cumin"><img class="" src="assets/spices/cumin-1.webp" width="200" height="79" alt="" loading="lazy" decoding="async"></button><button type="button" class="col-node" data-i="9" aria-pressed="false" aria-label="Coriander"><img class="" src="assets/spices/coriander-2.webp" width="220" height="179" alt="" loading="lazy" decoding="async"></button></div>
+    <div class="wrap col-body">
+      <div class="col-panels" aria-live="polite"><article class="col-panel">
+        <p class="col-latin"><i>Piper nigrum</i> · Dried berries of a flowering vine</p>
+        <h3>Black Pepper</h3>
+        <p class="col-tag">Bold flavour. Global demand.</p>
+        <p class="col-about">Black pepper is the dried berry of the Piper nigrum vine, harvested and dried until the outer skin darkens and wrinkles.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=black-pepper">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/black-pepper.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Elettaria cardamomum</i> · Dried green seed pods</p>
+        <h3>Cardamom</h3>
+        <p class="col-tag">Aromatic and versatile.</p>
+        <p class="col-about">Green cardamom is the dried seed pod of Elettaria cardamomum, a perennial of the ginger family native to the forests of the Western Ghats in southern India.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=cardamom">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/cardamom.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Cinnamomum cassia</i> · Dried inner bark</p>
+        <h3>Cassia</h3>
+        <p class="col-tag">Rich aroma and value.</p>
+        <p class="col-about">Cassia is the dried bark of evergreen Cinnamomum trees.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=cassia">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/cassia.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Illicium verum</i> · Dried star-shaped fruit</p>
+        <h3>Star Anise</h3>
+        <p class="col-tag">Distinctive flavour profile.</p>
+        <p class="col-about">Star anise is the dried, star-shaped fruit of Illicium verum, an evergreen tree.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=star-anise">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/star-anise.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Myristica fragrans</i> · Seed (nutmeg) and its aril (mace)</p>
+        <h3>Nutmeg &amp; Mace</h3>
+        <p class="col-tag">Premium quality.</p>
+        <p class="col-about">Nutmeg and mace come from the same fruit of the Myristica fragrans tree: nutmeg is the seed, and mace is the lacy red aril that wraps around it.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=nutmeg-mace">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/nutmeg-mace.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Syzygium aromaticum</i> · Dried unopened flower buds</p>
+        <h3>Cloves</h3>
+        <p class="col-tag">Intense, sweet and warming.</p>
+        <p class="col-about">Cloves are the unopened flower buds of Syzygium aromaticum, picked before they bloom and dried until they turn a deep reddish brown.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=cloves">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/cloves.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Zingiber officinale</i> · Dried rhizome</p>
+        <h3>Dry Ginger</h3>
+        <p class="col-tag">Sharp, earthy and clean.</p>
+        <p class="col-about">Dry ginger is the rhizome of Zingiber officinale, cleaned and dried.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=dry-ginger">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/dry-ginger.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Capsicum annuum</i> · Dried whole pods</p>
+        <h3>Red Chilli</h3>
+        <p class="col-tag">Colour and heat by grade.</p>
+        <p class="col-about">Dried red chillies are the ripe fruit pods of Capsicum plants, sun- or air-dried whole.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=red-chilli">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/red-chilli.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Cuminum cyminum</i> · Dried seeds</p>
+        <h3>Cumin</h3>
+        <p class="col-tag">Earthy, nutty seed.</p>
+        <p class="col-about">Cumin is the dried seed of Cuminum cyminum, a small flowering herb of the parsley family.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=cumin">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/cumin.html">Product details</a></div>
+      </article><article class="col-panel" hidden>
+        <p class="col-latin"><i>Coriandrum sativum</i> · Dried seeds</p>
+        <h3>Coriander</h3>
+        <p class="col-tag">Citrusy, mild and versatile.</p>
+        <p class="col-about">Coriander seed is the dried fruit of Coriandrum sativum.</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="contact.html?product=coriander">Enquire <span class="arr" aria-hidden="true">→</span></a><a class="link" href="products/coriander.html">Product details</a></div>
+      </article></div>
+      <div class="col-nav"><button type="button" data-prev aria-label="Previous spice">←</button><span class="col-count" aria-hidden="true"><b>1</b> of 10</span><button type="button" data-next aria-label="Next spice">→</button></div>
+    </div>
   </div>
 </section>
 
@@ -193,13 +227,15 @@
       <span class="eyebrow">Quality</span>
       <h2 id="hq-h" data-split>Quality isn’t checked at the end. <em class="accent">It’s built into the process.</em></h2>
       <p class="rv">Quality is managed across sourcing, inspection, testing, verification and shipment, so the agreed specification remains visible throughout the order.</p>
+    </div>
+    <figure class="hq__lead rv-img"><img src="assets/img/sorting-line-1200.webp" srcset="assets/img/sorting-line-640.webp 640w, assets/img/sorting-line-1200.webp 1200w, assets/img/sorting-line-1600.webp 1600w" sizes="(max-width:900px) 100vw, 54vw" width="1600" height="1000" alt="Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches" loading="lazy" decoding="async"></figure>
+    <div class="hq__pair">
+      <figure class="hq__detail rv"><img src="assets/img/inspection-1264.webp" srcset="assets/img/inspection-640.webp 640w, assets/img/inspection-1264.webp 1264w" sizes="(max-width:900px) 56vw, 24vw" width="1264" height="848" alt="Gloved hands picking through black peppercorns on a white inspection tray" loading="lazy" decoding="async"></figure>
+      <p class="hq__note rv" style="--d:.1s"><span>Representative images</span>Sorting at scale, then a closer look by hand.</p>
+    </div>
+    <div class="hq__act">
       <ol class="qhero__line rv" aria-label="Five stages"><li><span>01</span>Source</li><li><span>02</span>Inspect</li><li><span>03</span>Test</li><li><span>04</span>Verify</li><li><span>05</span>Ship</li></ol>
       <a class="btn btn--gold rv" href="quality.html">Explore quality <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-    <div class="hq__media">
-      <figure class="hq__big rv-img"><img src="assets/img/sorting-line-1200.webp" srcset="assets/img/sorting-line-640.webp 640w, assets/img/sorting-line-1200.webp 1200w, assets/img/sorting-line-1600.webp 1600w" sizes="(max-width:900px) 100vw, 52vw" width="1600" height="1000" alt="Green cardamom pods running down a stainless sorting line while a worker in a hairnet watches" loading="lazy" decoding="async"><figcaption class="rep">Representative image</figcaption></figure>
-      <figure class="hq__small rv"><img src="assets/img/hands-cloves-nutmeg-1024.webp" srcset="assets/img/hands-cloves-nutmeg-480.webp 480w, assets/img/hands-cloves-nutmeg-1024.webp 1024w" sizes="(max-width:900px) 46vw, 20vw" width="1024" height="1024" alt="Hands sorting cloves and nutmeg on a wooden bench" loading="lazy" decoding="async"><figcaption class="rep">Representative image</figcaption></figure>
-      <figure class="hq__detail rv" style="--d:.15s"><img src="assets/img/pepper-macro-1200.webp" srcset="assets/img/pepper-macro-640.webp 640w, assets/img/pepper-macro-1200.webp 1200w, assets/img/pepper-macro-2048.webp 2048w" sizes="(max-width:900px) 40vw, 16vw" width="2048" height="1362" alt="Close detail of whole black peppercorns" loading="lazy" decoding="async"></figure>
     </div>
   </div>
 </section>

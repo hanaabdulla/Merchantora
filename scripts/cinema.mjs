@@ -1,5 +1,7 @@
 // Homepage scenes: hero, geographical journey, spice collection.
-import { sizes, map, stops, ringPiece, heroSpices, labelSpices, heroNames } from './cinema-data.mjs';
+import { sizes, map, stops, ringPiece, labelSpices, heroNames } from './cinema-data.mjs';
+import { readFileSync } from 'node:fs';
+const heroEls = JSON.parse(readFileSync(new URL('./hero-elements.json', import.meta.url))); // where every cut-out spice sits (scripts/hero-scroll-images.mjs)
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const pieceImg = (n, cls = '', attrs = '') => { const [w, h] = sizes.pieces[n]; return `<img class="${cls}" src="assets/spices/${n}.webp" width="${w}" height="${h}" alt="" loading="lazy" decoding="async"${attrs}>`; };
@@ -12,7 +14,9 @@ const heroAssets = (plate, r = '') => `<link rel="preload" as="image" type="imag
 <link rel="preload" as="image" type="image/webp" href="${r}assets/hero/${plate.file}-${plate.widths[1]}.webp" media="(min-width: 901px), (min-aspect-ratio: 4/5)" fetchpriority="low">
 <script src="${r}assets/js/hero.js" defer></script>`;
 export const heroPreload = `<link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-400.woff2" crossorigin>
-${heroAssets(heroSpices[0])}
+<link rel="preload" as="image" type="image/webp" href="assets/hero/sh-arrangement-960.webp" media="(max-width: 900px) and (max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/hero/sh-arrangement-1672.webp" media="(min-width: 901px), (min-aspect-ratio: 4/5)" fetchpriority="high">
+<script src="assets/js/spice-hero.js" defer></script>
 <script src="assets/js/vendor/gsap.min.js" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/home.js" defer></script>
@@ -20,8 +24,8 @@ ${heroAssets(heroSpices[0])}
 export const labelPreload = `<link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-400.woff2" crossorigin>
 ${heroAssets(labelSpices[0])}
 `;
-const photoHero = ({ cls = '', id, plates, still, base = 'assets/hero/', top = '', eyebrow, title, text, ctas, foot }) => `
-<section class="chero ${cls} on-dark" aria-labelledby="${id}" data-spices='${JSON.stringify({ base, still: { media: TALL, tall: still + '-tall-780.webp', wide: still + '-wide-1920.webp' }, spices: plates.map(s => ({ ...s, href: s.href || `products/${s.slug}.html` })), floats: { wide: [], tall: [] } })}'>
+const photoHero = ({ cls = '', id, plates, still, base = 'assets/hero/', top = '', eyebrow, title, text, ctas, foot, chip = true, scene = {} }) => `
+<section class="chero ${cls} on-dark" aria-labelledby="${id}" data-spices='${JSON.stringify({ base, still: { media: TALL, tall: still + '-tall-780.webp', wide: still + '-wide-1920.webp' }, spices: plates.map(s => ({ ...s, href: s.href || `products/${s.slug}.html` })), floats: { wide: [], tall: [] }, ...scene })}'>
   <div class="chero__scene" aria-hidden="true">
     <noscript><picture><source media="${TALL}" srcset="${base}${still}-tall-780.webp" width="780" height="1560"><img class="chero__still" src="${base}${still}-wide-1920.webp" width="1920" height="1080" alt=""></picture></noscript>
     <canvas class="chero__canvas"></canvas>
@@ -34,19 +38,34 @@ const photoHero = ({ cls = '', id, plates, still, base = 'assets/hero/', top = '
     <div class="chero__ctas">${ctas}</div>
   </div>
   <div class="wrap chero__foot">
-    <a class="chero__now" href="${plates[0].href}"><span class="chero__label">In the picture</span><b>${plates[0].name}</b> <i>${plates[0].latin}</i></a>
+    ${chip ? `<a class="chero__now" href="${plates[0].href}"><span class="chero__label">In the picture</span><b>${plates[0].name}</b> <i>${plates[0].latin}</i></a>` : ''}
     ${foot || ''}
     <button class="motion-btn" type="button" aria-pressed="false" aria-label="Pause motion" data-motion-toggle hidden><i aria-hidden="true"></i><span>Pause</span></button>
   </div>
 </section>`;
-export const hero = ({ arrow }) => photoHero({
-  cls: 'chero--home', id: 'hero-h', plates: heroSpices, still: 'still',
-  eyebrow: 'Merchantora · Kochi, Kerala',
-  title: '<span>Where the</span> <span>World of Spices</span> <em>Begins.</em>',
-  text: 'Cardamom, pepper, cloves, star anise, nutmeg and more: exceptional whole spices, and the places they come from.',
-  ctas: `<a class="btn btn--gold" href="#products">Explore Our Spices ${arrow}</a><a class="btn btn--ghost" href="#journey">Discover Their Origins</a>`,
-  foot: `<ul class="chero__names" aria-label="Spices in the picture">${heroNames.map(([slug, name]) => `<li><a href="products/${slug}.html">${name}</a></li>`).join('')}</ul>`,
-});
+// HOME HERO: whole spices that crack, break apart and become powder as the page scrolls (assets/js/spice-hero.js).
+// Every spice is cut out of the photograph (scripts/hero-scroll-images.mjs) and broken on one canvas.
+// Without script, or with reduced motion, it is a still: the whole-spice arrangement and the words.
+export const hero = ({ arrow }) => `
+<section class="shero on-dark" id="top" aria-labelledby="hero-h" data-spice-hero data-els='${JSON.stringify(heroEls)}'>
+  <div class="shero__stick">
+    <div class="shero__stage" aria-hidden="true">
+      <div class="sh-arr"><img src="assets/hero/sh-arrangement-960.webp" srcset="assets/hero/sh-arrangement-960.webp 960w, assets/hero/sh-arrangement-1672.webp 1672w" sizes="(max-width: 900px) 190vw, 100vw" alt="" fetchpriority="high"></div>
+      <canvas class="sh-scene"></canvas>
+      <div class="shero__shade"></div>
+    </div>
+    <div class="wrap shero__inner">
+      <p class="shero__eyebrow">Spice sourcing &amp; export · Kochi, Kerala</p>
+      <h1 id="hero-h"><span>Where the</span> <span>World of Spices</span> <em>Begins.</em></h1>
+      <p class="shero__text">Cardamom, pepper, cloves, star anise, nutmeg and more: exceptional whole spices, and the places they come from.</p>
+      <div class="shero__ctas"><a class="btn btn--gold" href="#products">Explore Our Spices ${arrow}</a><a class="btn btn--ghost" href="#journey">Discover Their Origins</a></div>
+    </div>
+    <div class="wrap shero__foot">
+      <ul class="shero__names" aria-label="Explore the spices">${heroNames.map(([slug, name]) => `<li><a href="products/${slug}.html">${name}</a></li>`).join('')}</ul>
+      <span class="shero__cue" aria-hidden="true">Scroll</span>
+    </div>
+  </div>
+</section>`;
 export const labelHeroPhoto = ({ r, arrow }) => photoHero({
   cls: 'chero--label', id: 'pl-h', plates: labelSpices, still: 'pl-still', base: r + 'assets/hero/',
   top: `<ol class="crumbs"><li><a href="${r}index.html">Home</a></li><li>Private Label</li></ol>`,
@@ -97,12 +116,25 @@ export const journey = () => {
 </section>`;
 };
 
-// The collection: one catalogue. Plant-part filters, then ten cards, each to its own page.
-export const collection = ({ products, r, pcard, arrow, filters }) => `
-<section class="catalogue bg-paper" id="products" aria-labelledby="products-h">
-  <div class="wrap">
-    <div class="shead catalogue__head"><div><span class="eyebrow">The collection</span><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div><div><p>Carefully sourced whole spices selected for quality, consistency and commercial requirements. Choose a family, then a spice.</p><a class="link" href="${r}products.html">View the full catalogue ${arrow}</a></div></div>
-    ${filters}
-    <div class="pgrid pgrid--5" data-filter-grid>${products.map((p, i) => pcard(r, p, i)).join('')}</div>
+// The collection, restored from c894ace (21 December 2026) at Merchantora's request: a dark stage with one large spice,
+// the ring of ten pieces to choose from and a 1 of 10 carousel. The full-range grid below it was removed from the
+// homepage at Merchantora's request (23 December 2026); the whole range, with its filters, is on products.html.
+export const collection = ({ products, r, arrow }) => `
+<section class="collection" id="products" aria-labelledby="products-h">
+  <div class="col-stage on-dark" data-collection tabindex="-1">
+    <div class="wrap col-head"><h2 id="products-h">Spices with an origin. <em class="accent">Quality with a purpose.</em></h2></div>
+    <div class="col-ring" aria-hidden="true"><svg viewBox="-500 -500 1000 1000" preserveAspectRatio="none"><ellipse rx="496" ry="496"/></svg></div>
+    <div class="col-products" aria-hidden="true">${products.map((p, i) => `<div class="col-product${i ? '' : ' is-on'}">${productImg(p.slug, '', '(max-width: 900px) 86vw, 50vw')}</div>`).join('')}</div>
+    <div class="col-nodes" role="group" aria-label="Choose a spice">${products.map((p, i) => `<button type="button" class="col-node" data-i="${i}" aria-pressed="${!i}" aria-label="${esc(p.name)}">${pieceImg(ringPiece[p.slug])}</button>`).join('')}</div>
+    <div class="wrap col-body">
+      <div class="col-panels" aria-live="polite">${products.map((p, i) => `<article class="col-panel"${i ? ' hidden' : ''}>
+        <p class="col-latin"><i>${p.botanical}</i> · ${p.part}</p>
+        <h3>${esc(p.name)}</h3>
+        <p class="col-tag">${p.tagline}</p>
+        <p class="col-about">${p.about.match(/^.*?[.](?=\s|$)/)[0]}</p>
+        <div class="col-ctas"><a class="btn btn--gold" href="${r}contact.html?product=${p.slug}">Enquire ${arrow}</a><a class="link" href="${r}products/${p.slug}.html">Product details</a></div>
+      </article>`).join('')}</div>
+      <div class="col-nav"><button type="button" data-prev aria-label="Previous spice">←</button><span class="col-count" aria-hidden="true"><b>1</b> of ${products.length}</span><button type="button" data-next aria-label="Next spice">→</button></div>
+    </div>
   </div>
 </section>`;

@@ -47,8 +47,10 @@ export const ringPiece = {
 // Photo heroes (assets/js/hero.js). Home: the spice portfolio, the picture on the right, feathered into the dark.
 // Private Label: kraft pouches and jars, wide, the words over the dark backdrop on the left.
 export const heroSpices = [
-  { name: 'The collection', latin: 'Ten whole spices', slug: 'products', href: 'products.html', file: 'arrangement', light: .84, push: .045, drift: .035, edge: [.2, .17], widths: [1100, 2000],
-    wide: { at: [.695, .52], focal: [.5, .5], width: .64, reach: 1.1 }, tall: { at: [.5, .27], focal: [.5, .5], width: 1.14, reach: 1.1 } },
+  // one wide plate (scripts/hero-table.mjs): the arrangement on the right running off three edges, a forest-green table on the left.
+  // wide: cover fills the frame from the right edge; tall: the arrangement across the top, feathered into the green below.
+  { name: 'The collection', latin: 'Ten whole spices', slug: 'products', href: 'products.html', file: 'table', aspect: 1.7, light: 1.32, push: .035, drift: .018, edge: [.004, .004], widths: [1800, 3000],
+    wide: { cover: true, at: [1, .5], focal: [.972, .5], width: 1.06, reach: 3.6 }, tall: { at: [.5, .27], focal: [.735, .5], width: 2.05, reach: 1.7, edge: [.02, .14] } },
 ];
 export const labelSpices = [
   { name: 'Unbranded packaging', latin: 'Shown for illustration', slug: 'packaging', href: '#pack', file: 'packaging', light: .86, push: .04, drift: -.03, edge: [.04, .06], widths: [1400, 2800],

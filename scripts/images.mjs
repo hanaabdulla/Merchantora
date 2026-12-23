@@ -51,6 +51,11 @@ export const photos = {
   // homepage quality section (supplied December 2026; representative, not Merchantora's own facility)
   'sorting-line': [640, 1200, 1600],
   'hands-cloves-nutmeg': [480, 1024],
+  // Sourcing page origin atlas (supplied December 2026; representative, colour-graded to one warm, muted look)
+  'origin-forest': [640, 1024, 1600, 1920],
+  'origin-pepper-vine': [480, 800, 1200],
+  'origin-chilli-harvest': [480, 900],
+  'origin-collection': [640, 1024, 1536],
 };
 
 // node scripts/images.mjs pepper-macro cloves-macro   rebuilds only those photos (no cutouts)
@@ -65,6 +70,14 @@ for (const [name, widths] of Object.entries(photos).filter(([n]) => !only.length
   }
 }
 writeFileSync(join(SRC, 'photo-sizes.json'), JSON.stringify(sizes, null, 1));
+
+// Sourcing page range legend: small copies of the transparent product cutouts
+// (public/assets/spices/product-*, built by cinema-images.mjs).  node scripts/images.mjs range
+if (!only.length || only.includes('range')) {
+  for (const s of ['black-pepper', 'cardamom', 'cassia', 'star-anise', 'nutmeg-mace', 'cloves', 'dry-ginger', 'red-chilli', 'cumin', 'coriander']) {
+    await sharp(join(ROOT, 'public/assets/spices', `product-${s}-640.webp`)).resize({ width: 240 }).webp({ quality: 80, alphaQuality: 90, effort: 6 }).toFile(join(IMG, `range-${s}-240.webp`));
+  }
+}
 if (only.length) process.exit(0);
 
 /* ------------------------------------------------------------- cutouts */
